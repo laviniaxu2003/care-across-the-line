@@ -11,6 +11,8 @@ if(typeof d3==="undefined"){
 /* Numbers in the text are written from the same build (scripts/validate.py checks they match).
    At runtime they are refreshed from headline.json; if that fails, the banner says so. */
 ns.get("head").then(function(h){
+  var hr=document.querySelector(".hero-road");   // the masthead line is drawn at the scale of the finding
+  if(hr&&h.trend&&h.trend.r1_jul2026) hr.style.setProperty("--pre",(h.trend.r1_may2022/h.trend.r1_jul2026).toFixed(4));
   document.querySelectorAll("[data-h]").forEach(function(el){
     var v=h.display[el.dataset.h];
     if(v==null){ console.warn("no headline value for",el.dataset.h); el.classList.add("unverified"); }

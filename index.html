@@ -44,16 +44,21 @@
 <div class="wrap">
 
 <header class="hero">
-  <p class="kicker">Four years after <i>Dobbs</i></p>
-  <h1>Care Across the Line</h1>
-  <p class="lede">Access to abortion care depends on <b>geography</b>, on <b>local healthcare resources</b>,
-     and on <b>networks that cross state lines</b>.</p>
+  <div class="hero-top">
+    <h1>Care Across the Line</h1>
+    <!-- the project's line, drawn to the scale of the finding: solid = distance in May 2022, dashed = the rest of the way to July 2026 -->
+    <span class="hero-road" aria-hidden="true"><i class="pre"></i><i class="post"></i><i class="pin"></i></span>
+  </div>
   <p class="byline">Claire Gutermuth &middot; Chloe Qiu &middot; Lavinia Xu &middot; CS 1710 &middot; Data through July 2026</p>
+  <p class="lede">Four years after <i>Dobbs</i>, women aged 15&ndash;44 in the most restrictive states are, on average,
+     <b><span data-h="r1_jul2026">212.5</span> miles</b> from the nearest open abortion clinic.
+     In May 2022 they were <b><span data-h="r1_may2022">37.5</span></b>.</p>
+  <p class="context"><b><i>Dobbs</i></b> is the June 24, 2022 Supreme Court decision that ended the federal constitutional right to
+     abortion and left it to each state. Many banned or sharply restricted it, and clinics closed. The charts below follow what that did to distance.</p>
 </header>
 
 <!-- A. HOOK: TRAVEL DISTANCE -->
 <section id="distance" aria-labelledby="h-distance">
-  <p class="stage">Distance</p>
   <h2 id="h-distance">How far would you have to travel for abortion care?</h2>
   <div id="county-find">
     <h3>Find your county</h3>
@@ -66,8 +71,9 @@
     <p class="counts" id="find-line" aria-live="polite"></p>
   </div>
 
-  <p>In the most restrictive states, the average distance to the nearest open clinic rose more than
-     fivefold in the eight months after <i>Dobbs</i>. In the most protective states it barely moved.</p>
+  <p>Distance climbed most steeply in the eight months after <i>Dobbs</i>, to <span data-h="r1_jan2023">215.6</span> miles by
+     January 2023, and has not come back down. In the most protective states it barely moved:
+     <span data-h="r7_may2022">9.7</span> miles in May 2022, <span data-h="r7_jul2026">8.7</span> in July 2026.</p>
   <figure id="fig-road" aria-labelledby="t-road">
     <span class="flag">Schematic &middot; a distance, not a route</span>
     <h3 id="t-road">The road that keeps getting longer</h3>
