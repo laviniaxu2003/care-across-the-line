@@ -109,7 +109,7 @@ def main():
     bs["state"] = bs.state_abbr.map(names)
     total_burden = bs.burden.sum()
     bs["share_pct"] = bs.burden / total_burden * 100
-    bs = bs.sort_values("burden", ascending=False).reset_index(drop=True)
+    bs = bs.sort_values(["burden", "state_abbr"], ascending=[False, True]).reset_index(drop=True)  # ties (zero burden) by code, so rebuilds are identical
     bs["rank"] = np.arange(1, len(bs) + 1)
     bs[["rank", "state_abbr", "state", "burden", "share_pct", "women_affected", "avg_added_miles", "counties_increase"]].to_csv(
         OUT / "burden_by_state.csv", index=False, float_format="%.6f")

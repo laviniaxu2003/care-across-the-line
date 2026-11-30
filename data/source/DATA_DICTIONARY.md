@@ -1,7 +1,10 @@
 # Columns
 
-`fips` is the join key everywhere. **Read it as a string** (`dtype={"fips": str}` /
-`d3.csv` keeps it) or the leading zero disappears and every Alaska and New England
+Original field notes for the four supplied tables. The summary for the whole project, including the
+generated files, is `../README.md`.
+
+`fips` is the join key everywhere. **Read it as a string** (`dtype={"fips": str}` in pandas;
+in D3, do not use `d3.autoType`) or the leading zero disappears and every Alaska and New England
 county silently fails to join.
 
 ## counties.csv — 3,143 rows, one per county
@@ -49,19 +52,9 @@ Other nulls (checked 18 Oct 2026):
 - `mammography_pct` also null for `48301` Loving, TX. `teen_birth_rate_2020` also null for
   7 other AK boroughs, `15005` Kalawao (HI) and `46102` Oglala Lakota (SD).
 
-## state_outcomes_by_year.csv — 400 rows, 50 states × 2017–2024
-
-`state` `state_abbr` `policy_tier` `policy_rank` `year` `post_dobbs` (1 from 2023; 2022 is
-coded 0 but is best treated as a transition year)
-`live_births` `infant_deaths` `infant_mortality_per_1000` `rate_unreliable`
-`preterm_pct` (< 37 weeks) `very_preterm_pct` (< 32 weeks)
-
-`rate_unreliable` = 1 on the 4 Vermont rows where WONDER built the rate on fewer than
-20 deaths. The rate is still there; flag it or drop it, but know it is there.
-
 ## states.csv — 50 rows
-State rollups of the above plus `facilities_may2022` / `facilities_jul2026` /
-`facilities_change` (open clinic counts, Myers) and `median_drive_change`.
+State rollups (mostly of `counties.csv`) plus `infant_mortality_2024` / `preterm_pct_2024` (CDC WONDER, unused) and `facilities_may2022` / `facilities_jul2026` /
+`facilities_change` (open clinic counts, Myers) and `median_drive_change` (Jul 2026 median − May 2022 median).
 
 ## county_distance_monthly.csv — 285,922 rows
 `fips` `ym` (`2022-05`) `drive_miles` `post_dobbs`. Monthly, Jan 2019 – Jul 2026.
@@ -69,45 +62,22 @@ For a time slider. 3,142 counties × 91 months. `post_dobbs` = 1 from `2022-07`.
 `11001` DC, which has no row in `counties.csv` (so no weight or tier); lacks `02063` and `02066`.
 The May 2022 and Jul 2026 values match `counties.csv` exactly.
 
-## chain_by_group.csv — 140 rows, already aggregated
-Long format: one row per group per link. `value_pct` is **already weighted by
-women 15–44** so you cannot get the weighting wrong. Filter `group_type` to one of:
-`All`, `Policy tier`, `Policy tier x county type`, `County type`, `Distance band`.
-Links in order: insured → has transport → routine checkup → cervical screening →
-mammogram. Each has its own `denominator` — it is a profile of five measures,
-**not a funnel**; nobody survives from one link to the next.
-
 ## access_trend_by_tier.csv — 637 rows, already aggregated
 `policy_rank` `policy_tier` `ym` `post_dobbs` `median_drive_miles`
 `mean_drive_miles_weighted` `pct_counties_over_100mi` `n_counties`.
 The weighted mean matches a recomputation from the monthly panel to within 0.06 mi.
-Medians differ by up to 1.9 mi and `n_counties` by 1, probably because `02261`
+Medians differ by up to 1.9 mi and `n_counties` by 1, because `02261`
 (no `women_15_44`) is included here.
-
-## prenatal_visits_maternal_complications_bystate.xlsx — sheet `Data`, 255 rows
-51 rows per year (50 states + DC) × 2020–2024; sheets `Data Dictionary` and `Notes` document it.
-`year` `state` `state_code` (2-char string) `total_live_births`, counts `n_*` and fractions
-`pct_*` (= `n_*` / `total_live_births`, stored 0–1, not 0–100) for gestational diabetes,
-gestational hypertension, eclampsia, maternal morbidity (≥1 checked) and zero prenatal visits.
-- No 2017–2019, so the only pre-Dobbs comparison period is **2020–21**.
-- DC has no policy tier; join to tiers by `state` name, not `state_abbr` (the workbook has none).
-- Eclampsia is blank (not 0) for South Carolina 2020–21. Hawaii eclampsia 2020–22 (~6.5–7%)
-  is a reporting artifact.
-- Cells of 1–9 births are suppressed, so counts run slightly low. `total_live_births` is
-  within 0.6% of `live_births` in `state_outcomes_by_year.csv`.
-
----
 
 ## Four things to know
 
 1. **Policy is a state variable.** Every Texas county shares `policy_tier`. Counties
    differ on distance, capacity and PLACES — not on policy.
 2. **Weight by `women_15_44`.** A plain mean over counties gives Loving County, TX
-   (pop. 64) the same say as Los Angeles. `chain_by_group.csv` already does this.
+   (pop. 64) the same say as Los Angeles.
 3. **`rural_urban_code` confounds nearly everything.** Restrictive states are more
-   rural, and rural counties had fewer OB-GYNs long before Dobbs. Check
-   `Policy tier x county type` in `chain_by_group.csv` before claiming a policy effect.
-   The gap survives, but it shrinks a lot.
+   rural, and rural counties had fewer OB-GYNs long before Dobbs. Compare within metro
+   and nonmetro counties (as the site's rurality chart does) before claiming a policy effect.
 4. **PLACES values are modelled estimates**, not counts. Fine for ranking and mapping,
    not for quoting a precise local number.
 
