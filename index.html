@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
-<link rel="stylesheet" href="css/style.css?v=80">
+<link rel="stylesheet" href="css/style.css?v=81">
 <script src="js/theme.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
@@ -136,11 +136,10 @@ laws changed.</p>
      account for <b data-h="burden_top3">83.4%</b> of the national total.</p>
 
   <figure id="fig-burden" aria-labelledby="h-conc">
-    <p class="fig-sub">Width: women aged 15&ndash;44 affected. Height: average added miles. Area: share of the national total.
-      May 2022 &rarr; July 2026.</p>
+    <p class="fig-sub">Width &times; height = area: each state&rsquo;s share of the added distance, May 2022 &rarr; July 2026.</p>
     <div class="status" id="st-burden" role="status"></div>
     <div id="burden" class="chart"></div>
-    <p class="howto"><b>How to read</b> Texas and Louisiana are nearly the same height, but Texas is about six times wider.</p>
+    <p class="howto"><b>How to read</b> Point at a state to measure it. Texas and Louisiana are nearly as tall, but Texas is about six times wider.</p>
     <details class="data about"><summary>About the data</summary>
       <p class="note"><b>Formula.</b> For each county: women aged 15&ndash;44 &times; max(miles in July 2026 &minus; miles in May 2022, 0).
         Shorter trips count as zero, never as credit. A state&rsquo;s share is its sum divided by the national sum. This is a
@@ -321,7 +320,7 @@ laws changed.</p>
 <script src="js/data.js?v=14"></script>
 <script src="js/road.js?v=12"></script>
 <script src="js/distance-trend.js?v=28"></script>
-<script src="js/burden-bars.js?v=24"></script>
+<script src="js/burden-bars.js?v=27"></script>
 <script src="js/county-explorer.js?v=24"></script>
 <script src="js/rurality.js?v=24"></script>
 <script src="js/catchment-map.js?v=29"></script>

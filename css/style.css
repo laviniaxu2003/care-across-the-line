@@ -68,6 +68,7 @@
   --dest:#387133;    /* Ivy: the state holding their nearest clinic */
   --path:#3d5196;    /* Indigo: the connection between them */
   --conn:#3f1c63;    /* bands: a deeper shade of the destination violet */
+  --on-hl:#ffffff;   /* text on the ochre highlight fill */
   --hl:var(--pol-1); /* data emphasis ("greater burden"): same ochre as the burden figures */
   --retained:#848a96; --neutral:#8d929b; --dot:#5b6170;
   --spot:var(--accent);
@@ -105,7 +106,7 @@
   --page:var(--hms-ink); --surface-1:#272726; --surface-2:#2D2D2B;
   --ink:var(--hms-parchment); --ink-2:#D0D0CB; --ink-3:#A3ADB3;       /* Slate, lifted for text */
   --rule:#3A3C3D; --rule-strong:#585D60; --control:#7A8387;
-  --rail-bg:color-mix(in srgb,var(--hms-mortar) 10%,var(--hms-ink));
+  --rail-bg:color-mix(in srgb,var(--hms-mortar) 10%,var(--hms-ink)); --on-hl:#1E1E1E;
   --accent:#E8697C; --on-accent:#1E1E1E;                              /* Crimson, lifted to stay visible on Ink */
   --accent-wash:#2F2B22;
   --focus:#7FA6D6;                                                    /* Blue Bonnet, lifted */
@@ -122,7 +123,7 @@
   --page:var(--hms-ink); --surface-1:#272726; --surface-2:#2D2D2B;
   --ink:var(--hms-parchment); --ink-2:#D0D0CB; --ink-3:#A3ADB3;
   --rule:#3A3C3D; --rule-strong:#585D60; --control:#7A8387;
-  --rail-bg:color-mix(in srgb,var(--hms-mortar) 10%,var(--hms-ink));
+  --rail-bg:color-mix(in srgb,var(--hms-mortar) 10%,var(--hms-ink)); --on-hl:#1E1E1E;
   --accent:#E8697C; --on-accent:#1E1E1E;
   --accent-wash:#2F2B22;
   --focus:#7FA6D6;
