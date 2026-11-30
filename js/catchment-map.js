@@ -140,11 +140,14 @@ function shownLinks(){
             // two arrows can land on the same state; label it once, on the largest
             .map(function(d,i,arr){ d.showLab=!arr.slice(0,i).some(function(p){return p.dest_abbr===d.dest_abbr;}); return d; });
 }
+var hoverKey=null;   // "ORIGIN>DEST" of the band being previewed from the panel list, or null
+function keyOf(d){ return d.origin_abbr+">"+d.dest_abbr; }
 function bandOpacity(d){
-  if(journey) return isJourney(d)?0.92:0.05;
-  if(hot(d)) return 0.92;
-  if(!selected) return 0.55;
-  return touches(d)?0.85:0.06;
+  if(journey) return isJourney(d)?0.95:0.05;
+  if(hoverKey) return keyOf(d)===hoverKey?0.98:0.14;
+  if(hot(d)) return 0.95;
+  if(!selected) return 0.62;
+  return touches(d)?0.88:0.06;
 }
 function drawLinks(){
   var data=shownLinks();
@@ -152,28 +155,23 @@ function drawLinks(){
   sel.exit().transition().duration(FADE).style("opacity",0).remove();
   var en=sel.enter().append("g").attr("class","lk").style("opacity",0);
   en.append("path").attr("class","ln").attr("fill","none").attr("stroke-linecap","round");
+  en.append("path").attr("class","cl");   // dashed centre line on the wide bands: the same road language as the hero and Visualization 1
   en.append("path").attr("class","hd");
-  en.append("text").attr("class","dl");
   var all=en.merge(sel);
   all.select(".ln").attr("d",function(d){return d.line;})
     .attr("stroke","var(--path)").attr("stroke-width",function(d){return d.w;});
+  all.select(".cl").attr("d",function(d){return d.line;}).attr("fill","none").attr("stroke","var(--chart-bg)")
+    .attr("stroke-width",1.3).attr("stroke-dasharray","6 5").attr("pointer-events","none")
+    .attr("display",function(d){return d.w>=6?null:"none";});
   all.select(".hd").attr("d",function(d){return d.head;}).attr("fill","var(--path)");
-  // the destination abbreviation sits past the arrowhead, so direction is readable
-  // without consulting the legend
-  all.select(".dl").attr("x",function(d){return d.lab[0];}).attr("y",function(d){return d.lab[1]+4;})
-    .attr("text-anchor","middle").attr("font-size",12).attr("font-weight",600)
-    .attr("fill","var(--ink)").attr("paint-order","stroke")
-    .attr("stroke","var(--chart-bg)").attr("stroke-width",3.5)
-    .attr("pointer-events","none").text(function(d){return d.showLab?d.dest_abbr:"";});
   all.transition().duration(FADE).style("opacity",1);
   all.select(".ln").transition().duration(FADE).attr("stroke-opacity",bandOpacity);
+  all.select(".cl").transition().duration(FADE).attr("stroke-opacity",function(d){return bandOpacity(d)>0.3?0.85:0;});
   all.select(".hd").transition().duration(FADE).attr("fill-opacity",bandOpacity);
-  all.select(".dl").transition().duration(FADE).attr("opacity",function(d){
-    return d.showLab&&bandOpacity(d)>0.3?1:0; });
   all.on("mousemove",function(e,d){
       ns.tip(e,"<div class='t'>"+d.origin_state+" → "+d.dest_state+"</div>"+ns.fmt(d.women_15_44)+
-        " women aged 15–44 in "+d.counties+" "+(d.counties===1?"county":"counties")+
-        " whose nearest clinic is in "+d.dest_state);
+        " women aged 15–44 live in "+d.origin_state+" ("+d.counties+" "+(d.counties===1?"county":"counties")+
+        ") and their nearest open clinic is in "+d.dest_state+"<br><span class='k'>modelled from distance, not observed trips</span>");
     }).on("mouseleave",ns.hideTip)
     .on("click",function(e,d){ e.stopPropagation(); play(d); });
   all.order();
@@ -193,8 +191,10 @@ function role(r){
 function roleOf(abbr,drawn){
   if(journey) return abbr===journey.origin_abbr?"origin":(abbr===journey.dest_abbr?"dest":"none");
   if(selected){
-    if(abbr===selected) return "origin";
-    if(cross.some(function(x){return x.origin_abbr===selected&&x.dest_abbr===abbr;})) return "dest";
+    var sends=cross.some(function(x){return x.origin_abbr===selected;}), gets=cross.some(function(x){return x.dest_abbr===selected;});
+    if(abbr===selected) return sends||!gets?"origin":"dest";
+    if(cross.some(function(x){return x.origin_abbr===selected&&x.dest_abbr===abbr;})) return "dest";     // a clinic state for the selected state's women
+    if(cross.some(function(x){return x.origin_abbr===abbr&&x.dest_abbr===selected;})) return "origin";   // a home state whose women come to the selected state
     return "none";
   }
   for(var i=0;i<drawn.length;i++){
@@ -206,9 +206,35 @@ function roleOf(abbr,drawn){
 var ROLEC={origin:"var(--origin)", dest:"var(--dest)", none:"var(--neutral)"};
 function fillFor(f,drawn){
   var r=byName[f.properties.name], k=roleOf(r.abbr,drawn);
-  var op=k==="origin"?(selected||journey?0.58:0.42):
-         k==="dest"  ?(selected||journey?0.52:0.38):0.12;
+  // inactive states stay visible as geography (a clear tint and a visible border), not nearly erased
+  var op=k==="origin"?(selected||journey?0.72:0.58):
+         k==="dest"  ?(selected||journey?0.66:0.52):0.3;
   return [ROLEC[k],op];
+}
+/* Endpoint symbols, so direction reads without the legend: an open ring with a dot is a home state (women live here);
+   a solid disc with a cross is a clinic state (the nearest open clinic is here). A state that is both gets the disc inside the ring.
+   They sit at the state centres of the same schematic lines, not at any real place. */
+function markers(drawn){
+  var homes={}, clinics={};
+  drawn.forEach(function(d){ if(bandOpacity(d)<=0.3) return; homes[d.origin_abbr]=1; clinics[d.dest_abbr]=1; });
+  Object.keys(homes).concat(Object.keys(clinics)).filter(function(a,i,arr){return arr.indexOf(a)===i;}).forEach(function(a){
+    var c=cen[a]; if(!c) return;
+    var m=circG.append("g").attr("transform","translate("+c[0]+","+c[1]+")").attr("pointer-events","none");
+    if(homes[a]){
+      m.append("circle").attr("r",clinics[a]?13:8).attr("fill",clinics[a]?"none":"var(--chart-bg)").attr("stroke","var(--origin)").attr("stroke-width",3);
+      if(!clinics[a]) m.append("circle").attr("r",2.6).attr("fill","var(--origin)");
+    }
+    if(clinics[a]){
+      m.append("circle").attr("r",9).attr("fill","var(--dest)").attr("stroke","var(--chart-bg)").attr("stroke-width",2);
+      m.append("path").attr("d","M-4.2,0H4.2M0,-4.2V4.2").attr("stroke","var(--chart-bg)").attr("stroke-width",2.4).attr("stroke-linecap","round");
+    }
+    var isSel=a===selected;
+    labG.raise();
+    labG.append("text").attr("x",c[0]).attr("y",c[1]+(clinics[a]||homes[a]?25:0)).attr("text-anchor","middle")
+      .attr("font-size",isSel?14:12).attr("font-weight",600).attr("fill","var(--ink)").attr("paint-order","stroke")
+      .attr("stroke","var(--chart-bg)").attr("stroke-width",3.5).attr("pointer-events","none")
+      .text(isSel?byAbbr[a].name:a);
+  });
 }
 
 function render(){
@@ -216,11 +242,15 @@ function render(){
   shapes.transition().duration(FADE)
     .attr("fill",function(f){return fillFor(f,drawn)[0];})
     .attr("fill-opacity",function(f){return fillFor(f,drawn)[1];});
-  shapes.attr("stroke",function(f){ return byName[f.properties.name].abbr===selected?"var(--ink)":"var(--chart-bg)"; })
-    .attr("stroke-width",function(f){ return byName[f.properties.name].abbr===selected?1.8:1; });
-  shapes.filter(function(f){return byName[f.properties.name].abbr===selected;}).raise();
+  // "the line": the selected home state is outlined solid; the clinic states on the other side of it are outlined dashed
+  var side=function(f){ var k=roleOf(byName[f.properties.name].abbr,drawn); return (selected||journey)&&k==="dest"; };
+  shapes.attr("stroke",function(f){ return byName[f.properties.name].abbr===selected||side(f)?"var(--ink)":"var(--chart-bg)"; })
+    .attr("stroke-width",function(f){ return byName[f.properties.name].abbr===selected?2.2:side(f)?1.3:1; })
+    .attr("stroke-dasharray",function(f){ return side(f)&&byName[f.properties.name].abbr!==selected?"4 3":null; });
+  shapes.filter(function(f){var a=byName[f.properties.name].abbr;return a===selected||side(f);}).raise();
   circG.selectAll("*").remove(); labG.selectAll("*").remove();
-  drawLinks();
+  var shown=drawLinks();
+  markers(shown);
   // The per-clinic circles and their floating labels are gone from the main view:
   // they competed with the arrows and were hard to read over the fills. The same
   // figure is still one line down in each state's detail disclosure.
@@ -239,9 +269,9 @@ function note(){
   else if(t&&t.same) extra=" <b>"+t.row.label+"</b>&rsquo;s nearest clinic is in its own state.";
   if(showAll) el.innerHTML="All <b>"+C.cross_links+"</b> cross-state connections."+extra+
     " <button type='button' class='linkish' id='catch-top'>Show the six largest</button>";
-  else if(selected) el.innerHTML="<b>"+byAbbr[selected].name+"</b>: every one of its connections, including the smallest."+extra;
-  else el.innerHTML="The <b>six largest</b> of "+C.cross_links+" connections, carrying "+overviewShare.toFixed(0)+
-    "% of the "+ns.M(C.crossing_women)+" women whose nearest clinic is out of state."+extra+
+  else if(selected) el.innerHTML="<b>"+byAbbr[selected].name+"</b>: every connection into or out of it, including the smallest."+extra;
+  else el.innerHTML="National overview: the <b>six largest</b> of "+C.cross_links+" connections, carrying "+overviewShare.toFixed(0)+
+    "% of the women whose nearest clinic is in another state."+extra+
     " <button type='button' class='linkish' id='catch-all'>Show all "+C.cross_links+"</button>";
   var a=document.getElementById("catch-all"); if(a) a.onclick=function(){ showAll=true; select(null); };
   var b=document.getElementById("catch-top"); if(b) b.onclick=function(){ showAll=false; render(); };
@@ -275,6 +305,7 @@ function car(g){
 }
 function play(d){
   if(!d||!cen[d.origin_abbr]||!cen[d.dest_abbr]) return;
+  if(!d.mid) d=Object.assign({},d,flow(d));   // a connection picked from the panel list is a raw row: give it its curve
   stopJourney();
   journey=d; played=true;
   if(selected!==d.origin_abbr){ selected=d.origin_abbr; }
@@ -295,6 +326,7 @@ function play(d){
         c.transition().duration(700).ease(d3.easeCubicOut).attr("r",24).attr("stroke-opacity",0).remove(); });
     carG.append("circle").attr("cx",end[0]).attr("cy",end[1]).attr("r",5.5)
       .attr("fill","var(--dest)").attr("stroke","var(--chart-bg)").attr("stroke-width",2);
+    labG.raise();
     profile();
   }
   if(!ok||reduce){
@@ -315,60 +347,90 @@ function play(d){
 }
 
 /* ---------------- the panel ---------------- */
-function destList(a){
-  var links=linksOf(a); if(!links.length) return "";
+/* Two words, used everywhere (map, legend, tooltips, panel): a HOME state is where women live; a CLINIC state is the state
+   holding their nearest open clinic. Everything is modelled from county distances, never observed trips. */
+var HOME_GLYPH="<svg class='gl' viewBox='0 0 20 20' width='18' height='18' aria-hidden='true'><circle cx='10' cy='10' r='6.5' fill='none' stroke='var(--origin)' stroke-width='3'/><circle cx='10' cy='10' r='2.3' fill='var(--origin)'/></svg>";
+var CLINIC_GLYPH="<svg class='gl' viewBox='0 0 20 20' width='18' height='18' aria-hidden='true'><circle cx='10' cy='10' r='8.5' fill='var(--dest)'/><path d='M6,10H14M10,6V14' stroke='var(--chart-bg)' stroke-width='2.2' stroke-linecap='round'/></svg>";
+/* a list of connections: name, women, a bar on the same scale as the band widths, and a hover/focus link to the band on the map */
+function connList(links,keyField,label,mode){
+  if(!links.length) return "";
   var max=links[0].women_15_44;
-  return "<p class='lead'>Nearest clinics are in</p><ol class='dests'>"+links.map(function(d){
-    var on=journey&&isJourney(d);
-    return "<li><button type='button' data-o='"+d.origin_abbr+"' data-d='"+d.dest_abbr+"' aria-pressed='"+(on?"true":"false")+"'>"+
-      "<span class='r'><span class='d'>"+d.dest_state+"</span><span class='n'>"+ns.M(d.women_15_44)+"</span></span>"+
+  return "<p class='lead'>"+label+"</p><ol class='dests'>"+links.map(function(d){
+    var on=journey&&isJourney(d), other=d[keyField+"_abbr"], name=d[keyField+"_state"];
+    return "<li><button type='button' data-mode='"+mode+"' data-o='"+d.origin_abbr+"' data-d='"+d.dest_abbr+"' aria-pressed='"+(on?"true":"false")+"'>"+
+      "<span class='r'><span class='d'>"+name+"</span><span class='n'>"+ns.M(d.women_15_44)+"</span></span>"+
       "<span class='bar'><i style='width:"+Math.max(3,d.women_15_44/max*100)+"%'></i></span>"+
       "<small>"+d.counties+" "+(d.counties===1?"county":"counties")+"</small></button></li>";
   }).join("")+"</ol>";
 }
 function profile(){
   var el=document.getElementById("catch-profile"); if(!el) return;
-  var h="";
+  var h=selected?"<button type='button' class='linkish back' id='catch-back'>&larr; National overview</button>":"";
   if(journey){
     h+="<div class='jroute'><p class='od'>"+journey.origin_state+"<span class='ar'>→</span>"+journey.dest_state+"</p>"+
        "<div class='big-n'>"+ns.M(journey.women_15_44)+"</div>"+
-       "<p class='sub'>women aged 15–44 in "+journey.counties+" "+(journey.counties===1?"county":"counties")+
-       "</p></div>";
+       "<p class='sub'>women aged 15–44 live in "+journey.origin_state+" ("+journey.counties+" "+(journey.counties===1?"county":"counties")+
+       "); their nearest open clinic is in "+journey.dest_state+". A schematic line between state centres, not a route anyone took.</p></div>";
   }
   if(!selected){
-    var topR=D.recv.slice().sort(function(a,b){return b.incoming_women-a.incoming_women;}).slice(0,4);
-    var mx=topR[0]?topR[0].incoming_women:1;
-    h+="<div class='big-n'>"+ns.M(C.crossing_women)+"</div>"+
-      "<p class='sub'>women aged 15–44 whose nearest open clinic is in another state, "+
-      C.crossing_pct.toFixed(1)+"% of those the data cover</p>"+
-      "<p class='lead'>Largest catchments drawn from elsewhere</p><ol class='dests'>"+
-      topR.map(function(d){ return "<li><button type='button' data-sel='"+d.abbr+"'>"+
+    // the national figure is already stated above the map; here, the clinic states that draw the most women from elsewhere
+    var topR=D.recv.slice().sort(function(a,b){return b.incoming_women-a.incoming_women;}).slice(0,4), t0=topR[0];
+    var mx=t0?t0.incoming_women:1;
+    h+="<p class='lead'>"+CLINIC_GLYPH+"Clinic states with the most women from other states</p>"+
+      "<div class='big-n'>"+ns.M(t0.incoming_women)+"</div>"+
+      "<p class='sub'>women in "+t0.incoming_origin_states+" other states have their nearest open clinic in "+t0.name+", the most of any state.</p>"+
+      "<ol class='dests'>"+topR.slice(1).map(function(d){ return "<li><button type='button' data-sel='"+d.abbr+"'>"+
         "<span class='r'><span class='d'>"+d.name+"</span><span class='n'>"+ns.M(d.incoming_women)+"</span></span>"+
         "<span class='bar'><i style='width:"+Math.max(3,d.incoming_women/mx*100)+"%'></i></span></button></li>"; }).join("")+
-      "</ol><p class='hint'>Select a state on the map for its own connections.</p>";
+      "</ol><p class='hint'>Click a state on the map, or one above, to see who crosses into and out of it.</p>";
   } else {
     var r=byAbbr[selected], known=r.in_source_tables===1;
-    h+="<h4>"+r.name+"</h4><p class='sub'>"+
-      (known?ns.fmt(r.outgoing_women)+" residents&rsquo; nearest clinic is in another state":"not in the supplied state tables")+
-      "</p>"+destList(selected);
-    if(!linksOf(selected).length) h+="<p class='hint'>No county here has its nearest clinic in another state.</p>";
+    var out=r.outgoing_women||0, inn=r.incoming_women||0;
+    var ins=cross.filter(function(d){return d.dest_abbr===selected;}).sort(function(a,b){return b.women_15_44-a.women_15_44;});
+    var share=r.resident_women>0?Math.round(100*out/r.resident_women):null;
+    var kind=out>0&&inn>0?"Both: some residents rely on clinics elsewhere, and its clinics are the nearest for women from other states."
+      :out>0?"Its residents rely on clinics in other states."
+      :inn>0?"Its clinics are the nearest for women who live in other states."
+      :"No woman here has her nearest clinic across a state line, and none from elsewhere has hers here.";
+    h+="<h4>"+r.name+"</h4><p class='sub'>"+kind+"</p>"+
+       "<div class='stat'><div class='lab'>"+HOME_GLYPH+"As a home state</div><div class='big-n'>"+(out>0?ns.M(out):"None")+"</div>"+
+       "<p class='sub'>"+(out>0?"women live here and their nearest open clinic is in another state"+(share!=null?" ("+share+"% of its women)":""):"live here with their nearest clinic across a state line")+"</p></div>"+
+       "<div class='stat'><div class='lab'>"+CLINIC_GLYPH+"As a clinic state</div><div class='big-n'>"+(inn>0?ns.M(inn):"None")+"</div>"+
+       "<p class='sub'>"+(inn>0?"women from "+r.incoming_origin_states+" other state"+(r.incoming_origin_states===1?"":"s")+" have their nearest open clinic here"
+         :"women from other states have their nearest open clinic here")+(known&&r.clinics_jul2026===0?" (no clinic is open here)":"")+"</p></div>"+
+       connList(linksOf(selected),"dest","Their nearest clinics are in","out")+
+       connList(ins,"origin","They live in","in");
     h+="<details class='more'><summary>All figures for "+r.name+"</summary><table>"+
       row("Open clinics",known?(r.clinics_jul2026+" <span style='color:var(--ink-3)'>(May 2022: "+r.clinics_may2022+")</span>"):"not available")+
-      row("Residents served in this state",ns.fmt(r.retained_women))+
-      row("Arriving from other states",ns.fmt(r.incoming_women)+
+      row("Own residents with their nearest clinic here",ns.fmt(r.retained_women))+
+      row("Women from other states with their nearest clinic here",ns.fmt(r.incoming_women)+
         (r.incoming_origin_states?" <span style='color:var(--ink-3)'>("+r.incoming_origin_states+" state"+(r.incoming_origin_states===1?"":"s")+")</span>":""))+
-      row("Total assigned catchment",ns.fmt(r.assigned_women||0))+
+      row("Total with their nearest clinic here",ns.fmt(r.assigned_women||0))+
       row("Per open clinic",r.assigned_per_clinic!=null?ns.fmt(Math.round(r.assigned_per_clinic)):"not available")+
       "</table></details>";
   }
   el.innerHTML=h;
+  var bk=document.getElementById("catch-back"); if(bk) bk.onclick=function(){ showAll=false; stopJourney(); selected=null; render(); };
   el.querySelectorAll("ol.dests button[data-d]").forEach(function(b){
-    b.onclick=function(){ var d=cross.filter(function(x){return x.origin_abbr===b.dataset.o&&x.dest_abbr===b.dataset.d;})[0];
-      if(d) play(d); };
+    var get=function(){ return cross.filter(function(x){return x.origin_abbr===b.dataset.o&&x.dest_abbr===b.dataset.d;})[0]; };
+    b.onclick=function(){ var d=get(); if(!d) return;
+      if(b.dataset.mode==="in") select(d.origin_abbr); else play(d); };
+    var on=function(){ setHover(b.dataset.o+">"+b.dataset.d); }, off=function(){ setHover(null); };
+    b.onmouseenter=on; b.onfocus=on; b.onmouseleave=off; b.onblur=off;
   });
   el.querySelectorAll("ol.dests button[data-sel]").forEach(function(b){
     b.onclick=function(){ select(b.dataset.sel); };
   });
+}
+/* preview one band from the panel list: the others fade, the symbols follow */
+function setHover(k){
+  hoverKey=k;
+  var data=linkG.selectAll("g.lk").data();
+  linkG.selectAll("g.lk").select(".ln").attr("stroke-opacity",bandOpacity);
+  linkG.selectAll("g.lk").select(".hd").attr("fill-opacity",bandOpacity);
+  linkG.selectAll("g.lk").select(".cl").attr("stroke-opacity",function(d){return bandOpacity(d)>0.3?0.85:0;});
+  circG.selectAll("*").remove(); labG.selectAll("*").remove();
+  markers(data);
 }
 function row(k,v){ return "<tr><td>"+k+"</td><td>"+v+"</td></tr>"; }
 
@@ -390,29 +452,28 @@ shapes.on("click",function(e,f){ select(byName[f.properties.name].abbr); })
   .on("mousemove",function(e,f){
     var r=byName[f.properties.name];
     ns.tip(e,"<div class='t'>"+r.name+"</div>"+
-      "<span class='k'>clinics, Jul 2026</span> "+ns.na(r.clinics_jul2026)+"<br>"+
-      "<span class='k'>own residents served here</span> "+ns.M(r.retained_women)+"<br>"+
-      "<span class='k'>from other states</span> "+ns.M(r.incoming_women)+"<br>"+
-      "<span class='k'>residents served elsewhere</span> "+ns.M(r.outgoing_women)+"<br><span class='k'>click to select</span>");
+      "<span class='k'>open clinics, Jul 2026</span> "+ns.na(r.clinics_jul2026)+"<br>"+
+      "<span class='k'>women here, nearest clinic here</span> "+ns.M(r.retained_women)+"<br>"+
+      "<span class='k'>women from other states, nearest clinic here</span> "+ns.M(r.incoming_women)+"<br>"+
+      "<span class='k'>women here, nearest clinic in another state</span> "+ns.M(r.outgoing_women)+"<br><span class='k'>click to see its connections</span>");
   }).on("mouseleave",ns.hideTip);
 dcG.on("click",function(){ select("DC"); });
 
-/* legend: the three roles, then the quantitative scale. Nothing here that the
-   map does not draw, and nothing the map draws that is not here. */
+/* legend, shown above the map so the symbols are understood before exploring: home state, clinic state, then the band scale */
 var lg=d3.select("#catch-legend").html("");
-lg.append("span").html("<i class='sw' style='background:var(--origin)'></i>Origin &middot; women live here");
-lg.append("span").html("<i class='sw' style='background:var(--dest)'></i>Destination &middot; nearest clinic is here");
-var ls=lg.append("span").append("svg").attr("width",250).attr("height",26)
-  .attr("aria-label","Arrow width legend: stroke width is proportional to women aged 15 to 44");
+lg.append("span").html(HOME_GLYPH+"<b>Home state</b> &middot; women live here");
+lg.append("span").html(CLINIC_GLYPH+"<b>Clinic state</b> &middot; their nearest open clinic is here");
+var ls=lg.append("span").append("svg").attr("width",236).attr("height",26)
+  .attr("aria-label","Band width legend: width is proportional to women aged 15 to 44");
 [[500000,"0.5M"],[2000000,"2M"],[4500000,"4.5M women"]].forEach(function(v,i){
-  var x0=i*70, w=wpx(v[0]);
+  var x0=i*66, w=wpx(v[0]);
   ls.append("line").attr("x1",x0).attr("x2",x0+16).attr("y1",13).attr("y2",13)
     .attr("stroke","var(--path)").attr("stroke-width",w).attr("stroke-linecap","round");
   ls.append("path").attr("d","M"+(x0+24)+",13L"+(x0+14)+","+(13-Math.max(5,w*1.1))+"L"+(x0+14)+","+(13+Math.max(5,w*1.1))+"Z")
     .attr("fill","var(--path)");
   ls.append("text").attr("x",x0+28).attr("y",17).attr("font-size",12).attr("fill","var(--ink-2)").text(v[1]);
 });
-lg.append("span").text("arrow points to the clinic state; width \u221d women aged 15\u201344");
+lg.append("span").text("Bands run from home state to clinic state; width \u221d women aged 15\u201344");
 
 render();
 };
