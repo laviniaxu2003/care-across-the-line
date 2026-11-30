@@ -34,8 +34,8 @@ css/style.css           shared styles (light + dark tokens)
 js/data.js              explicit CSV parsing, loaders, loading/failure states, tooltip, event bus,
                         and the shared county selection (ns.selectCounty / ns.onCounty)
 js/county-find.js       "Find your county": the one search box that drives every chart
-js/road.js              A1 schematic growing road, an editorial companion to the trend line
-js/distance-trend.js    A2 distance to nearest clinic by policy group, 2019–2026
+js/road.js              1  the road view: to-scale straight roads at four moments (one figure with the month-by-month view)
+js/distance-trend.js    1  the month-by-month view: distance by policy group, 2019–2026
 js/burden-bars.js       B  state shares of added population-weighted distance
 js/county-explorer.js   C  linked county map + scatterplot (from the Milestone 6 dashboard)
 js/rurality.js          C2 metro/nonmetro paired dots

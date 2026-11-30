@@ -44,67 +44,75 @@
 <div class="wrap">
 
 <header class="hero">
-  <p class="kicker">Four years after <i>Dobbs</i></p>
-  <h1>Care Across the Line</h1>
-  <p class="lede">Access to abortion care depends on <b>geography</b>, on <b>local healthcare resources</b>,
-     and on <b>networks that cross state lines</b>.</p>
-  <p class="byline">Claire Gutermuth &middot; Chloe Qiu &middot; Lavinia Xu &middot; CS 1710 &middot; Data through July 2026</p>
+  <div class="hero-top">
+    <h1>Care Across the Line</h1>
+    <p class="byline">Claire Gutermuth &middot; Chloe Qiu &middot; Lavinia Xu &middot; CS 1710 &middot; Data through July 2026</p>
+  </div>
+  <p class="lede">Four years after <i>Dobbs</i>, women aged 15&ndash;44 in the most restrictive states live, on average,
+     <b><span data-h="r1_jul2026">212.5</span> road miles</b> from the nearest open abortion clinic.
+     In May 2022 it was <b><span data-h="r1_may2022">37.5</span></b>.</p>
+  <p class="context"><b><i>Dobbs</i></b> is the U.S. Supreme Court decision of June 24, 2022 that ended the federal
+     constitutional right to abortion. Since then each state has set its own rules, and many have banned or sharply restricted it.</p>
 </header>
 
-<!-- A. HOOK: TRAVEL DISTANCE -->
+<!-- A. HOOK: TRAVEL DISTANCE (one figure, two views: the road, and month by month) -->
 <section id="distance" aria-labelledby="h-distance">
-  <p class="stage">Distance</p>
-  <h2 id="h-distance">How far would you have to travel for abortion care?</h2>
-  <div id="county-find">
-    <h3>Find your county</h3>
-    <div class="controls">
-      <div class="ctl"><label class="lab" for="find-input">County</label>
-        <input type="search" id="find-input" list="county-list" placeholder="e.g. Hinds, MS" autocomplete="off"></div>
-      <div class="ctl"><span class="lab">&nbsp;</span><button type="button" class="plain" id="find-clear">Clear</button></div>
+  <figure id="fig-distance" aria-labelledby="h-distance">
+    <div class="fig-bar">
+      <h2 id="h-distance">How far is the nearest abortion clinic?</h2>
+      <div class="seg" role="group" aria-label="Choose a view" id="dist-view">
+        <button type="button" data-view="road" aria-pressed="true">The road</button>
+        <button type="button" data-view="trend" aria-pressed="false">Month by month</button>
+      </div>
     </div>
-    <div class="status" id="st-find" role="status"></div>
-    <p class="counts" id="find-line" aria-live="polite"></p>
-  </div>
+    <p class="fig-sub groups">Guttmacher sorts every state into seven groups by the abortion restrictions and protections
+      its laws have in force. <b>Most Restrictive</b> states (for example Texas, Louisiana, Alabama and Florida) have nearly
+      all the tracked restrictions and no protections; <b>Most Protective</b> states (California, New York, Colorado) are the
+      reverse. Distances are road miles, averaged across each group&rsquo;s counties and weighted by women aged 15&ndash;44.</p>
 
-  <p>In the most restrictive states, the average distance to the nearest open clinic rose more than
-     fivefold in the eight months after <i>Dobbs</i>. In the most protective states it barely moved.</p>
-  <figure id="fig-road" aria-labelledby="t-road">
-    <span class="flag">Schematic &middot; a distance, not a route</span>
-    <h3 id="t-road">The road that keeps getting longer</h3>
-    <p class="fig-sub">Average road miles to the nearest open clinic across counties in the Most Restrictive
-      policy group, weighted by women aged 15&ndash;44</p>
-    <div class="status" id="st-road" role="status"></div>
-    <div id="road"></div>
-    <p class="note">Length along the curve is proportional to that average. The curve itself is drawn, not
-      measured: it is not a route, a travel time, or any one person&rsquo;s journey, and no clinic locations
-      are plotted. The full monthly series for all seven policy groups is in the chart below.</p>
-  </figure>
-  <figure id="fig-trend" aria-labelledby="t-trend">
-    <h3 id="t-trend">Take a closer look: average distance to the nearest open clinic, by policy group</h3>
-    <p class="fig-sub">Road miles, weighted by women aged 15&ndash;44. Policy groups use Guttmacher&rsquo;s October 2026
-      classification.</p>
-    <p class="howto"><b>How to read</b> Hover, tap, or focus the chart and use arrow keys for exact values.</p>
-    <div class="controls">
-      <div class="ctl"><span class="lab" id="lab-range">Time range</span>
-        <div class="seg" role="group" aria-labelledby="lab-range">
-          <button type="button" data-range="full" aria-pressed="true">Jan 2019 &ndash; Jul 2026</button>
-          <button type="button" data-range="focus" aria-pressed="false">Mar 2022 &ndash; Mar 2023</button>
-        </div></div>
-      <div class="ctl"><span class="lab">Always shown</span>
-        <div class="tiers" id="trend-fixed"></div></div>
-      <div class="ctl"><span class="lab">Add policy groups</span>
-        <div class="tiers" id="trend-tiers"></div></div>
+    <div id="fig-road">
+      <div class="status" id="st-road" role="status"></div>
+      <div id="road"></div>
     </div>
-    <div class="status" id="st-trend" role="status"></div>
-    <div id="trend" class="chart"></div>
-    <p class="summary" id="trend-summary">Most Restrictive, in miles: <span data-h="r1_may2022">37.5</span> (May 2022),
-      <span data-h="r1_jul2022">123.0</span> (July 2022), <span data-h="r1_jan2023">215.6</span> (January 2023),
-      <span data-h="r1_jul2026">212.5</span> (July 2026). Most Protective: <span data-h="r7_may2022">9.7</span>,
-      <span data-h="r7_jan2023">8.9</span>, <span data-h="r7_jul2026">8.7</span>.</p>
+
+    <div id="fig-trend" hidden>
+      <p class="howto"><b>How to read</b> Hover, tap, or focus the chart and use arrow keys for exact values.</p>
+      <div class="tiers" id="trend-fixed"></div>
+      <div class="status" id="st-trend" role="status"></div>
+      <div id="trend" class="chart"></div>
+      <div class="controls tools">
+        <div class="ctl"><span class="lab" id="lab-range">Time range</span>
+          <div class="seg" role="group" aria-labelledby="lab-range">
+            <button type="button" data-range="full" aria-pressed="true">Jan 2019 &ndash; Jul 2026</button>
+            <button type="button" data-range="focus" aria-pressed="false">Mar 2022 &ndash; Mar 2023</button>
+          </div></div>
+        <details class="more ctl"><summary>Compare more policy groups</summary>
+          <div class="tiers" id="trend-tiers"></div></details>
+      </div>
+    </div>
+
+    <p class="summary" id="trend-summary">The distance jumped from <span data-h="r1_may2022">37.5</span> miles in May 2022 to
+      <span data-h="r1_jul2022">123.0</span> in July 2022, the first month after <i>Dobbs</i>, and reached
+      <span data-h="r1_jan2023">215.6</span> by January 2023. It has stayed there: in every month since, the average has been between
+      <span id="persist-range">212.5 and 217.8</span> miles, <span id="persist-ratio">5.7</span> times the distance before <i>Dobbs</i>
+      (<span data-h="r1_jul2026">212.5</span> in July 2026). In the Most Protective states it barely moved:
+      <span data-h="r7_may2022">9.7</span> miles in May 2022, <span data-h="r7_jul2026">8.7</span> in July 2026.</p>
+
+    <div id="county-find" class="county-row">
+      <div class="ctl"><label class="lab" for="find-input">Compare your county</label>
+        <div class="row"><input type="search" id="find-input" list="county-list" placeholder="e.g. Hinds, MS" autocomplete="off">
+        <button type="button" class="plain" id="find-clear">Clear</button></div></div>
+      <div class="status" id="st-find" role="status"></div>
+      <p class="counts" id="find-line" aria-live="polite"></p>
+    </div>
+
     <details class="data about"><summary>About the data</summary>
-      <p class="note"><b>What the averages are.</b> Averages across the counties in each policy group, weighted by women
-        aged 15&ndash;44. They measure how far the nearest clinic is, not any one person&rsquo;s trip.</p>
-      <p class="note"><b>Timing.</b> The <i>Dobbs</i> decision was issued on June 24, 2022 (dashed line). The data are
+      <p class="note"><b>What the averages are.</b> The mean of county road miles to the nearest open clinic across the counties in each
+        policy group (1,515 counties in Most Restrictive), weighted by women aged 15&ndash;44. They measure how far the nearest clinic is,
+        not any one person&rsquo;s trip. The road view and the month-by-month view draw the same numbers.</p>
+      <p class="note"><b>The roads.</b> Each road&rsquo;s length is its distance on one shared scale (see the axis). The roads are
+        straight so they can be compared directly; they are not routes, travel times, or clinic locations.</p>
+      <p class="note"><b>Timing.</b> The <i>Dobbs</i> decision was issued on June 24, 2022 (dashed line in the month-by-month view). The data are
         monthly, and July 2022 is the first month after the decision.</p>
       <p class="note"><b>How the groups are defined.</b>
 Guttmacher sorts states into seven groups by the abortion restrictions and

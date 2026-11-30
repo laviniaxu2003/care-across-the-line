@@ -18,6 +18,20 @@ ns.get("head").then(function(h){
   });
 }).catch(function(e){ console.error(e); ns.dataProblem(); });
 
+/* One figure, two views of the same series: the road (default) and month by month */
+(function(){
+  var box=document.getElementById("dist-view"); if(!box) return;
+  var views={road:document.getElementById("fig-road"),trend:document.getElementById("fig-trend")};
+  box.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click",function(){
+      var v=b.dataset.view;
+      Object.keys(views).forEach(function(k){ views[k].hidden=(k!==v); });
+      box.querySelectorAll("button").forEach(function(o){ o.setAttribute("aria-pressed",o===b?"true":"false"); });
+      ns.emit("distance-view",v);
+    });
+  });
+})();
+
 if(document.querySelector("#road"))
   ns.run("#st-road",["trend"],function(t){ ns.road(t,"#road"); });
 if(document.querySelector("#trend"))

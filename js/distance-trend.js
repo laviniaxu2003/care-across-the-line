@@ -20,7 +20,7 @@ var COLOR=function(r){ return "var(--pol-"+r+")"; };          // one colour per 
 // Series colour is tuned for a 3px stroke; the -text steps are darkened so the
 // direct labels clear 4.5:1 as type. Never red/blue: those read as party colours.
 var TEXTCOLOR=function(r){ return r===1||r===7?"var(--pol-"+r+"-text)":"var(--pol-"+r+")"; };
-var KEY=["2022-05","2022-07","2023-01"];
+var KEY=["2022-05","2022-07","2023-01",TIERS[0].values[TIERS[0].values.length-1].ym];   // the road view's four moments
 function cval(ym){ var t=cty&&cty.vals.filter(function(d){return d.ym===ym;})[0]; return t?t.v:null; }
 function val(rank,ym){ var t=TIERS[rank-1].values.filter(function(d){return d.ym===ym;})[0]; return t&&t.v; }
 
@@ -153,6 +153,7 @@ function draw(){
   labels.forEach(function(l){ l.y0=l.y1=lab0[l.key]; l.el.attr("y",lab0[l.key]); });
   // annotate May 2022, Jul 2022, Jan 2023 on the Most Restrictive line
   var pos={"2022-05":narrow?["middle",0,20]:["end",-8,16],"2022-07":["start",8,4],"2023-01":narrow?["end",6,-12]:["middle",0,-12]};
+  pos[KEY[3]]=["end",-6,-12];
   var ag=svg.append("g").attr("clip-path",CLIP);
   var ann=KEY.map(function(ym){
     var d=TIERS[0].values.filter(function(v){return v.ym===ym;})[0];
@@ -253,7 +254,7 @@ d3.selectAll("#fig-trend [data-range]").on("click",function(){ setRange(this.dat
 
 // Scroll trigger: zoom in once the chart's date axis is fully on screen
 var zone="full", ticking=false, HYST=8, MARGIN=16;
-function bottomEdge(){ return readout.isConnected?readout.getBoundingClientRect().bottom:null; }
+function bottomEdge(){ return readout.isConnected&&root.offsetParent!==null?readout.getBoundingClientRect().bottom:null; }   // null while the road view is showing
 function checkZone(initial){
   var A=bottomEdge(); if(A===null) return;
   var VH=window.innerHeight||document.documentElement.clientHeight;
@@ -274,6 +275,12 @@ if(cty) h+="<tr><td>"+cty.name+" (selected county)</td>"+tm.map(function(m){retu
 document.getElementById("trend-table").innerHTML=h+"</tbody></table><p class='note'>Average road miles, weighted by women aged 15–44.</p>";
 }
 table();
+
+// switching to this view (js/main.js): draw at the real width, back on the full range
+ns.on("distance-view",function(v){
+  if(v!=="trend") return;
+  zone="full"; range="full"; cursor=null; draw(); setRange("full",false); checkZone(true);
+});
 
 draw();
 checkZone(true);
