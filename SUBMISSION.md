@@ -19,7 +19,7 @@ Then open **http://localhost:8000** — or just use the live link above.
 
 | Page | URL |
 |---|---|
-| The story, with all six views | http://localhost:8000/ |
+| The story: five chapters and their visualizations | http://localhost:8000/ |
 | Data & methods | http://localhost:8000/methods.html |
 | Visualization drafts (sketches 13 and 15) | http://localhost:8000/drafts/ |
 
@@ -28,13 +28,13 @@ Then open **http://localhost:8000** — or just use the live link above.
 ```
 index.html  methods.html      the site
 drafts/                       the two unimplemented visualization drafts
-css/  js/                     styles and the six D3 views
+css/  js/                     styles and the D3 views (see docs/design.md)
 data/derived/  data/geo/      everything the pages load at runtime
 data/source/                  the merged inputs the pipeline reads
 scripts/  docs/               the build pipeline and its documentation
 ```
 
-`scripts/build_data.py` regenerates `data/derived/` and runs 41 validation
+`scripts/build_data.py` regenerates `data/derived/` and runs 52 validation
 checks, including a check that every number printed in the HTML matches the
 generated `headline.json`. It exits non-zero if any check fails.
 

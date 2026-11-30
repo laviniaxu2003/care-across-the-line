@@ -30,6 +30,30 @@ supported; removed from the public story.
 | 790 clinics (May 2022), 798 (Jul 2026); 13 states to zero | `states.csv` | Σ `facilities_*`; count positive → zero | | 50 states | DC not in table | Reproduced; no longer described as complete US coverage |
 | DC: 63,923 incoming women (Arlington, VA) | `counties.csv` | Σ women where destination DC | Jul 2026 | | DC clinic count and residents not supplied → per-clinic "not available" | Preserved (was dropped from the old map) |
 
+## Statements added in the narrative and design revisions
+
+Values below were recomputed from `data/derived/` and `data/source/` when written. Numbers marked `data-h` are also checked by `validate.py`;
+the others are typed into the HTML or computed in the browser from the same tables, and are listed here so they can be re-checked.
+
+| Statement on the site | Source and formula | Value | Checked by |
+|---|---|---|---|
+| Most Restrictive average 37.5 mi (May 2022) → 212.5 mi (Jul 2026); "5.7 times" | `trend_by_tier.csv` rank 1; 212.5 ÷ 37.5 | 37.5 → 212.5 (5.67×) | `data-h`; ratio computed in `road.js` |
+| "In every month since January 2023 the average has been between 212.5 and 217.8 miles"; "no month since January 2023 has been lower" | min and max of rank 1 over 2023-01…2026-07 | 212.5 and 217.8 | computed in `road.js` and `distance-trend.js` |
+| Jul 2026 is the latest month, "four years after Dobbs" | last `ym` in the series; Dobbs decision 24 Jun 2022 | 2026-07 (just over four years) | by inspection |
+| The Most Restrictive group is "17 states, including Texas, Louisiana, Alabama and Florida"; 1,515 counties | `states.csv` rank 1; `trend_by_tier.csv` n_counties | 17 states, 1,515 counties | by inspection |
+| Rurality gaps: +22.2 points (metro), +21.1 (nonmetro) | `rurality_metro.csv`: 33.1588 − 10.9541; 65.9774 − 44.8649 | 22.2047; 21.1125 | computed in `rurality.js` |
+| 316 of 589 counties that gained 100+ miles had no OB-GYN (2023); 246 nonmetro | `counties.csv`, derived flag `inc100_no_obgyn` | 316, 246 (bottom-right matrix cell = 316) | `data-h`; matrix count computed in `county-explorer.js` |
+| Matrix shares ("10%" etc.) | cell count ÷ plotted counties in view | e.g. 316 ÷ 3,140 | computed in `county-explorer.js` |
+| "About six times wider" (Texas vs Louisiana, burden chart) | `burden_chart.csv` women_affected 5,993,293 ÷ 929,461 | 6.4× | by inspection |
+| Texas vs another state "x% as tall, y% as wide, z% of the area" | ratios of avg_added_miles, women_affected, burden to Texas | Louisiana 87%, 16%, 14% | computed in `burden-bars.js` |
+| "One in four women aged 15–44"; 16.7 million | `headline.json` crossing_pct 25.65%, crossing_women 16,713,939 of 65,160,557 | 25.7% | `data-h` (the words "one in four" are rounded) |
+| Kansas: most women from other states (6.1 million from 5 states) | `receiving.csv` incoming_women, top of the column | 6,128,642 | `data-h`; ranking computed in `catchment-map.js` |
+| "13 states had a clinic in May 2022 and none by July 2026" | `states.csv` facilities | 13 | `data-h` |
+| Texas "100% of its women" have their nearest clinic in another state | `receiving.csv` Texas: outgoing ÷ resident; Texas has 0 open clinics in Jul 2026 | 100% | computed in `catchment-map.js` |
+
+Wording rules applied: OB-GYN and hospital counts are a **2023 snapshot** (never "already" or "before" Dobbs); the map shows **modelled nearest-clinic
+relationships**, not observed trips, routes or crossing points; comparisons are **descriptive, not causal**.
+
 ## Statements removed from the site
 
 | Statement | Why |

@@ -28,20 +28,20 @@ public CDNs, so the site also needs an internet connection. It is static and Git
 ## Structure
 
 ```
-index.html              the story (sections A–E)
+index.html              the story: five chapters (distance, burden, local care, state lines, together)
 methods.html            sources, formulas, coverage, limitations
-css/style.css           shared styles (light + dark tokens)
+css/style.css           the design system: HMS brand tokens, interface tokens, data tokens, type and spacing (light + dark)
 js/data.js              explicit CSV parsing, loaders, loading/failure states, tooltip, event bus,
                         and the shared county selection (ns.selectCounty / ns.onCounty)
 js/county-find.js       "Find your county": the one search box that drives every chart
-js/road.js              A1 schematic growing road, an editorial companion to the trend line
-js/distance-trend.js    A2 distance to nearest clinic by policy group, 2019–2026
-js/burden-bars.js       B  state shares of added population-weighted distance
-js/county-explorer.js   C  linked county map + scatterplot (from the Milestone 6 dashboard)
-js/rurality.js          C2 metro/nonmetro paired dots
-js/catchment-map.js     D  catchment map, tapered flow bands, traced journey (novel view)
+js/road.js              1  the curved road: schematic distance, with the county comparison
+js/distance-trend.js    1b the month-by-month line chart that supports it (Dobbs line, persistence note, July 2026 endpoint)
+js/burden-bars.js       2  variable-width rectangles: width x height = area = share of added distance (measuring marks)
+js/county-explorer.js   3  linked county map + scatterplot + bivariate matrix (the matrix is also the scatterplot's region legend)
+js/rurality.js          4  metro/nonmetro dumbbells with the gap in percentage points drawn as a measured road
+js/catchment-map.js     5  home state / clinic state map: bands, endpoint symbols, state panel, optional schematic trace
 js/main.js              wiring
-js/section-nav.js       sticky section rail (scroll spy; links work without it)
+js/section-nav.js       the journey rail (scroll spy and progress line; links work without it)
 data/source/            supplied processed inputs (unchanged; see PROVENANCE.md)
 data/derived/           generated chart tables + headline.json (do not edit by hand)
 data/geo/               state and county TopoJSON (see README.md there)
@@ -50,6 +50,7 @@ scripts/build_flows.py  build: state flows and receiving-state catchments (origi
 scripts/validate.py     checks on inputs, outputs and the HTML
 docs/data-audit.md      every headline: source, formula, dates, denominator, exclusions, status
 docs/pipeline.md        pipeline boundary, outputs, validation, geometry
+docs/design.md          the design system, the line motif, accessibility, testing, limitations
 ```
 
 ## Adding a chart
@@ -58,10 +59,11 @@ Write `js/<name>.js` exporting `window.CATL.<name> = function(rows, ...)`. Add i
 table in `js/data.js` (listing which columns are numeric), give the figure a `.status` element, and
 call it from `js/main.js` with `ns.run("#st-<name>", ["<dataset>"], draw)` so it gets loading and failure
 states. Use CSS variables for every colour so dark mode keeps working, and the shared
-`ns.tip(event, html)` / `ns.hideTip` for tooltips. The colour tokens carry meaning and should not be
-picked for looks: `--pol-1` ochre is burden, `--pol-7` violet is access, `--pol-2..6` are the five groups
-between them (salmon, olive, grey, slate violet, orchid), `--conn` (a deeper violet) is a cross-state connection, and `--accent` is reserved
-for site chrome and one emphasised subset per chart. Anything that animates must check
+`ns.tip(event, html)` / `ns.hideTip` for tooltips. Interface colours (`--accent`, `--ink-*`, surfaces) are separate from data
+colours (see `docs/design.md`). The data tokens carry meaning and should not be
+picked for looks: `--pol-1` ochre is burden (and `--hl`, the emphasis colour), `--pol-7` violet is access, `--pol-2..6` are the five groups
+between them (salmon, olive, grey, slate violet, orchid), `--conn` (a deeper violet) is a cross-state connection, `--origin` / `--dest` are home state / clinic state, and `--accent` (Crimson) is reserved
+for site chrome and selected controls. Anything that animates must check
 `prefers-reduced-motion` and offer the same information without motion. If the chart's numbers appear in the text, add them
 to `display` in `build_data.py` and mark the text with `data-h="<key>"`; `validate.py` will then check
 them. `js/rurality.js` is a compact worked example.
