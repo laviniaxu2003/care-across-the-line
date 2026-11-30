@@ -641,3 +641,37 @@ section#planning{padding-bottom:var(--s-6)}
   border:2px solid var(--hms-lemon);background:var(--hms-indigo)}
 footer{margin-top:0}
 @media (max-width:620px){ .tr{align-items:flex-start;flex-direction:column;gap:var(--s-2)} ul.lines3 li{grid-template-columns:64px 1fr;gap:var(--s-3)} }
+
+/* ---- county explorer: one compact toolbar, a matrix that works as a control ---- */
+.exp-tools{display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s-5);align-items:flex-end;margin:var(--s-2) 0 var(--s-3)}
+.exp-tools .ctl > .lab{font-size:var(--fs-xs);font-weight:600;color:var(--ink-3)}
+.exp-tools .field input[type="search"]{width:min(250px,70vw);min-height:38px;padding:5px 12px 5px 38px;font-size:var(--fs-md)}
+.exp-tools .field svg{left:11px;margin-top:-8px;width:16px;height:16px}
+.exp-tools .check{min-height:38px}
+.exp-tools button.plain{min-height:38px;border-radius:999px;padding:5px 16px}
+#county-counts{margin:0 0 var(--s-2)}
+
+.matrix{grid-template-columns:auto auto repeat(3,minmax(64px,84px));grid-template-rows:repeat(3,50px) auto auto;gap:4px;margin-top:var(--s-3);font-size:var(--fs-xs)}
+.matrix .cell{height:50px;flex-direction:column;gap:0;line-height:1.15;border-radius:3px;cursor:pointer;transition:none}
+.matrix .cell .n{font-size:15px;font-weight:700}
+.matrix .cell .p{font-size:11px;font-weight:500;opacity:.9}
+.matrix .cell:hover{outline:2px solid var(--ink-3);outline-offset:1px}
+.matrix .cell.emph{outline:2px dashed var(--ink);outline-offset:2px}
+.matrix .cell[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+.matrix:has(.cell[aria-pressed="true"]) .cell[aria-pressed="false"]{opacity:.5}
+.matrix:has(.cell[aria-pressed="true"]) .cell[aria-pressed="false"]:hover{opacity:1}
+.matrix .rl{font-size:var(--fs-xs);color:var(--ink-2)}
+.matrix .cl{font-size:var(--fs-xs);color:var(--ink-2)}
+.matrix .ay,.matrix .ax{font-size:var(--fs-xs);font-weight:600;color:var(--ink-2)}
+.selnote{margin:var(--s-3) 0 0;font-size:var(--fs-md);line-height:1.45;color:var(--ink);max-width:36em;min-height:2.9em}
+.selnote .lbl{font-size:var(--fs-xs);font-weight:600;color:var(--ink-3);margin-right:4px}
+.selnote b{font-weight:700}
+@media (max-width:620px){
+  .exp-tools{gap:var(--s-2) var(--s-3)}
+  .exp-tools .ctl{width:auto}
+  .exp-tools .ctl:first-child{flex:1 1 100%}
+  .exp-tools .field input[type="search"]{width:100%}
+  .matrix{grid-template-columns:auto auto repeat(3,minmax(54px,1fr));width:100%}
+  .matrix .rl{white-space:normal}
+}
+.matrix .ax{white-space:normal}

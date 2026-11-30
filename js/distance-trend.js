@@ -193,7 +193,7 @@ function draw(){
   function render(k){
     dline.attr("x1",x(DOBBS)).attr("x2",x(DOBBS));
     after.attr("x",x(DOBBS)).attr("width",Math.max(0,W-M.r-x(DOBBS)));
-    ptext.attr("x",x(ns.parseYM("2023-07"))).attr("y",y(165)).attr("opacity",narrow?0:1);
+    ptext.attr("x",x(ns.parseYM("2023-07"))).attr("y",y(165)).attr("display",narrow?"none":null);
     dtext.attr("x",x(DOBBS)-6);
     tpaths.attr("d",function(t){return line(t.values);});
     if(cpath) cpath.attr("d",cline(cty.vals));
