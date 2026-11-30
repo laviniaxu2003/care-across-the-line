@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
-<link rel="stylesheet" href="css/style.css?v=93">
+<link rel="stylesheet" href="css/style.css?v=94">
 <script src="js/theme.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
@@ -211,17 +211,15 @@ laws changed.</p>
   <div class="tr tr-gap"><h3 id="t-rural">Is it just rural?</h3><span class="g-gap" aria-hidden="true"></span></div>
   <p>Restrictive states have more nonmetro counties, and nonmetro counties have fewer OB-GYNs. But the gap shows up in both kinds of county.</p>
   <figure id="fig-rural" aria-labelledby="t-rural">
-    <p class="fig-sub">Share of counties (not population) with no OB-GYN in 2023. Ranks 1&ndash;2 are the most restrictive states,
-      ranks 6&ndash;7 the most protective.</p>
+    <p class="fig-sub">Share of counties (not population) with no recorded OB-GYN in 2023.</p>
     <div class="status" id="st-rural" role="status"></div>
     <div id="rural" class="chart"></div>
-    <p class="summary">No OB-GYN, ranks 1&ndash;2 against 6&ndash;7: metro <span data-h="short_r12_metro">33.2%</span> against
-      <span data-h="short_r67_metro">11.0%</span>; nonmetro <span data-h="short_r12_nonmetro">66.0%</span> against
-      <span data-h="short_r67_nonmetro">44.9%</span>; all counties <span data-h="short_r12">54.5%</span> against
-      <span data-h="short_r67">30.2%</span>. A pattern, not proof of cause.</p>
+    <p class="summary">Counties in the most restrictive states are more likely to have no OB-GYN in both settings: by
+      <span id="gap-metro">22.2</span> percentage points among metro counties and <span id="gap-nonmetro">21.1</span> among nonmetro.
+      This compares groups of states. It does not show that policy caused the difference, and other factors may play a part.</p>
     <details class="data about"><summary>About the data</summary>
-      <p class="note"><b>Groups.</b> Ranks 1&ndash;2 are Most Restrictive and Very Restrictive; ranks 6&ndash;7 are Very
-        Protective and Most Protective (October 2026 classification). Metro means USDA codes 1&ndash;3.</p>
+      <p class="note"><b>Groups.</b> &ldquo;Restrictive&rdquo; is policy ranks 1&ndash;2 (Most Restrictive and Very Restrictive); &ldquo;protective&rdquo; is ranks 6&ndash;7 (Very
+        Protective and Most Protective), from the October 2026 classification. Metro means USDA codes 1&ndash;3.</p>
       <p class="note"><b>What this is not.</b> A descriptive comparison. It does not isolate an effect of policy or account
         for every aspect of rurality.</p></details>
     <details class="data"><summary>Data table with denominators</summary><div class="tblwrap" id="rural-table"></div></details>
@@ -320,7 +318,7 @@ laws changed.</p>
 <script src="js/distance-trend.js?v=29"></script>
 <script src="js/burden-bars.js?v=27"></script>
 <script src="js/county-explorer.js?v=29"></script>
-<script src="js/rurality.js?v=24"></script>
+<script src="js/rurality.js?v=26"></script>
 <script src="js/catchment-map.js?v=29"></script>
 <script src="js/county-find.js?v=14"></script>
 <script src="js/main.js?v=21"></script>
