@@ -259,9 +259,9 @@ function paint(mi,mc){
 
 function countyMi(i){ return cty?cty.mi[i]:null; }
 function avgCapFor(i){ var s=STOPS[i];
-  return "<b>"+s.label+"</b> &middot; "+s.note+" &middot; average across Most Restrictive counties, weighted by women aged 15–44"; }
+  return "<b>"+s.label+"</b>"+s.note+" &middot; Most Restrictive states, average"; }
 function ctyCapFor(i){ var s=STOPS[i], c=countyMi(i);
-  var t="<b>"+s.label+"</b> &middot; "+s.note+" &middot; road miles from "+cty.label;
+  var t="<b>"+s.label+"</b>"+s.note+" &middot; road miles from "+cty.label;
   if(c!=null&&i>0&&cty.mi[0]!=null&&ns.f1(c)===ns.f1(cty.mi[0])) t+=" &middot; no change since May 2022";
   return t; }
 /* The legend never changes size on a date click: the number sits in a column as wide as the widest

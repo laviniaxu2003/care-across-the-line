@@ -20,7 +20,7 @@ var COLOR=function(r){ return "var(--pol-"+r+")"; };          // one colour per 
 // Series colour is tuned for a 3px stroke; the -text steps are darkened so the
 // direct labels clear 4.5:1 as type. Never red/blue: those read as party colours.
 var TEXTCOLOR=function(r){ return r===1||r===7?"var(--pol-"+r+"-text)":"var(--pol-"+r+")"; };
-var KEY=["2022-05","2022-07","2023-01"];
+var KEY=["2022-05","2022-07","2023-01",TIERS[0].values[TIERS[0].values.length-1].ym];   // the last is the latest month in the data
 function cval(ym){ var t=cty&&cty.vals.filter(function(d){return d.ym===ym;})[0]; return t?t.v:null; }
 function val(rank,ym){ var t=TIERS[rank-1].values.filter(function(d){return d.ym===ym;})[0]; return t&&t.v; }
 
@@ -103,10 +103,17 @@ function draw(){
 
   // Dobbs: the decision date, distinct from the monthly observations
   var dg=svg.append("g").attr("clip-path",CLIP);
+  // everything after the decision is washed, so the persistence of the higher distances reads as one block
+  var after=dg.append("rect").attr("y",M.t).attr("height",H-M.b-M.t).attr("fill","var(--surface-2)").attr("opacity",.7);
   var dline=dg.append("line").attr("y1",M.t).attr("y2",H-M.b)
-    .attr("stroke","var(--ink)").attr("stroke-dasharray","4 4");
-  var dtext=dg.append("text").attr("y",M.t+12).attr("text-anchor","end").attr("font-size",11.5).attr("fill","var(--ink)")
+    .attr("stroke","var(--ink)").attr("stroke-width",2).attr("stroke-dasharray","5 3");
+  var dtext=dg.append("text").attr("y",M.t+12).attr("text-anchor","end").attr("font-size",12.5).attr("font-weight",600).attr("fill","var(--ink)")
+    .attr("paint-order","stroke").attr("stroke","var(--chart-bg)").attr("stroke-width",3)
     .text(narrow?"Dobbs, Jun 24 2022":"Dobbs decision, June 24, 2022");
+  // persistence note: the range of the Most Restrictive average in every month since January 2023, read from the series
+  var since=TIERS[0].values.filter(function(v){return v.ym>="2023-01";}).map(function(v){return v.v;});
+  var ptext=dg.append("text").attr("font-size",12).attr("fill","var(--ink-2)")
+    .text("Every month since Jan 2023: "+ns.f1(d3.min(since))+"\u2013"+ns.f1(d3.max(since))+" mi");
 
   var line=d3.line().x(function(d){return x(d.date);}).y(function(d){return y(d.v);});
   var vis=TIERS.filter(function(t){return show[t.rank];}).sort(function(a,b){
@@ -153,6 +160,7 @@ function draw(){
   labels.forEach(function(l){ l.y0=l.y1=lab0[l.key]; l.el.attr("y",lab0[l.key]); });
   // annotate May 2022, Jul 2022, Jan 2023 on the Most Restrictive line
   var pos={"2022-05":narrow?["middle",0,20]:["end",-8,16],"2022-07":["start",8,4],"2023-01":narrow?["end",6,-12]:["middle",0,-12]};
+  pos[KEY[3]]=["end",-6,-12];
   var ag=svg.append("g").attr("clip-path",CLIP);
   var ann=KEY.map(function(ym){
     var d=TIERS[0].values.filter(function(v){return v.ym===ym;})[0];
@@ -184,6 +192,8 @@ function draw(){
   // everything that depends on the time scale; k (0..1) blends the end labels between ranges
   function render(k){
     dline.attr("x1",x(DOBBS)).attr("x2",x(DOBBS));
+    after.attr("x",x(DOBBS)).attr("width",Math.max(0,W-M.r-x(DOBBS)));
+    ptext.attr("x",x(ns.parseYM("2023-07"))).attr("y",y(165)).attr("opacity",narrow?0:1);
     dtext.attr("x",x(DOBBS)-6);
     tpaths.attr("d",function(t){return line(t.values);});
     if(cpath) cpath.attr("d",cline(cty.vals));

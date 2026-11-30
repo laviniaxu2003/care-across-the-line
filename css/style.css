@@ -535,3 +535,22 @@ section#distance{padding-top:var(--s-4)}
 }
 #distance > p{font-size:var(--fs-md);line-height:1.5;max-width:none}
 #fig-road{margin-top:var(--s-4)}
+
+/* ---- composition: less before the charts; the distance and the date lead ---- */
+.hero .lede span[data-h]{color:var(--hms-lemon);white-space:nowrap}
+.fig-sub.lead{font-size:var(--fs-sm);line-height:1.5;color:var(--ink-2);margin:0 0 var(--s-2);max-width:none}
+#distance h2{margin-bottom:var(--s-2)}
+#fig-road{margin-top:var(--s-3)}
+.road-head .road-cap,.road-row .road-cap{font-size:var(--fs-sm);line-height:1.4;color:var(--ink-3)}
+.road-cap b{display:block;font-family:var(--f-serif);font-size:clamp(20px,2.2vw,26px);font-weight:600;color:var(--ink);line-height:1.15;margin-bottom:2px}
+#fig-road .finder{margin:var(--s-4) 0 0}
+#fig-trend{margin-top:var(--s-6)}
+#fig-trend h3{margin-bottom:var(--s-1)}
+#fig-trend .fig-sub{font-size:var(--fs-sm);margin-bottom:var(--s-2)}
+#fig-trend #trend-fixed{margin:0 0 var(--s-1)}
+#fig-trend .tools{margin:var(--s-2) 0 0;gap:var(--s-2) var(--s-4);align-items:center}
+#fig-trend .tools .seg button{font-size:var(--fs-xs);padding:4px 10px;min-height:30px}
+#fig-trend .tools .lab{display:none}
+#fig-trend details.more > summary{color:var(--ink-3);font-weight:400;font-size:var(--fs-xs)}
+@media (min-width:1120px){ .railnav{padding-top:var(--s-7)} }
+.hero .lede{text-wrap:pretty}
