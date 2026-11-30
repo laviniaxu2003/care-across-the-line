@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
-<link rel="stylesheet" href="css/style.css?v=61">
+<link rel="stylesheet" href="css/style.css?v=72">
 <script src="js/theme.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
@@ -20,6 +20,7 @@
 <body>
 
 <nav class="railnav" aria-label="Sections">
+  <p class="rl">The story</p>
   <ol>
     <li><a href="#distance" data-sec="distance">How far is the nearest clinic?</a></li>
     <li><a href="#concentration" data-sec="concentration">Where distance grew</a></li>
@@ -43,41 +44,48 @@
 <div class="wrap">
 
 <header class="hero">
-  <p class="kicker">Four years after <i>Dobbs</i></p>
+  <div class="hero-meta"><p class="kicker">Four years after <i>Dobbs</i></p>
+    <p class="byline">Claire Gutermuth &middot; Chloe Qiu &middot; Lavinia Xu &middot; CS 1710 &middot; Data through July 2026</p></div>
   <div class="hero-top">
     <h1>Care Across the <em>Line</em></h1>
     <!-- a road leaving the title: edge lines and a dashed centre line, running off the page -->
     <span class="hero-road" aria-hidden="true"></span>
   </div>
-  <p class="lede">In June 2022 the Supreme Court&rsquo;s <i>Dobbs</i> decision ended the federal right to abortion. In the most
-     restrictive states, the nearest clinic has since gone from <span data-h="r1_may2022">37.5</span> miles away to
-     <span data-h="r1_jul2026">212.5</span>, and has stayed there.</p>
-  <p class="byline">Claire Gutermuth &middot; Chloe Qiu &middot; Lavinia Xu &middot; CS 1710 &middot; Data through July 2026</p>
+  <div class="hero-story">
+    <p class="lede">In June 2022 the Supreme Court&rsquo;s <i>Dobbs</i> decision ended the federal right to abortion, and each state
+       began setting its own rules.</p>
+    <div class="finding">
+      <p class="finding-lead">In the most restrictive states, the average distance to the nearest open abortion clinic went from</p>
+      <p class="finding-figs"><span class="fg"><span class="num" data-h="r1_may2022">37.5</span><span class="cap">miles in May 2022</span></span>
+        <span class="to" aria-hidden="true">&rarr;</span>
+        <span class="fg now"><span class="num" data-h="r1_jul2026">212.5</span><span class="cap">miles in July 2026</span></span></p>
+      <p class="finding-note">No month since January 2023 has been lower.</p>
+    </div>
+  </div>
 </header>
 
 <!-- A. HOOK: TRAVEL DISTANCE -->
 <section id="distance" aria-labelledby="h-distance">
   <p class="stage">Distance</p>
   <h2 id="h-distance">How far is the nearest abortion clinic?</h2>
-  <p class="fig-sub lead">Average road miles to the nearest open clinic in the Most Restrictive states (17, including Texas,
-    Louisiana, Alabama and Florida), weighted by women aged 15&ndash;44. Schematic: a distance, not a route.</p>
+  <p class="fig-sub lead">Average road miles to the nearest open clinic in the Most Restrictive states.</p>
   <figure id="fig-road" aria-labelledby="h-distance">
-    <div class="status" id="st-road" role="status"></div>
-    <div id="road"></div>
-    <p class="note">Length along the curve is proportional to the average. The curve is drawn, not measured: it is not a
-      route or a travel time, and no clinic locations are plotted.</p>
     <div id="county-find" class="finder">
-      <div class="finder-copy"><h3>Compare your county</h3>
-        <p>Its nearest clinic, drawn on a second road.</p></div>
+      <div class="finder-copy"><h3>Compare your county</h3></div>
       <div class="controls">
         <div class="ctl"><label class="lab" for="find-input">County</label>
           <span class="field"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/></svg>
           <input type="search" id="find-input" list="county-list" placeholder="e.g. Hinds, MS" autocomplete="off"></span></div>
         <div class="ctl"><span class="lab">&nbsp;</span><button type="button" class="plain" id="find-clear">Clear</button></div>
       </div>
-      <div class="status" id="st-find" role="status"></div>
-      <p class="counts" id="find-line" aria-live="polite"></p>
     </div>
+    <div class="status" id="st-road" role="status"></div>
+    <div id="road"></div>
+    <div class="status" id="st-find" role="status"></div>
+    <p class="counts" id="find-line" aria-live="polite"></p>
+    <p class="note">Schematic: a distance, not a route. Length along the curve is proportional to the average, weighted by women
+      aged 15&ndash;44; the curve itself is drawn, not measured, and no clinic locations are plotted. The Most Restrictive group is
+      17 states, including Texas, Louisiana, Alabama and Florida.</p>
   </figure>
   <figure id="fig-trend" aria-labelledby="t-trend">
     <h3 id="t-trend">Distance by policy group, 2019&ndash;2026</h3>

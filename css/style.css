@@ -554,3 +554,55 @@ section#distance{padding-top:var(--s-4)}
 #fig-trend details.more > summary{color:var(--ink-3);font-weight:400;font-size:var(--fs-xs)}
 @media (min-width:1120px){ .railnav{padding-top:var(--s-7)} }
 .hero .lede{text-wrap:pretty}
+
+/* ---- editorial refinements ---- */
+/* hero: the history reads as a sentence; the finding gets its own typographic moment */
+.hero .lede{margin:0;max-width:30em}
+.hero-story{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4) var(--s-6);align-items:end}
+@media (min-width:900px){ .hero-story{grid-template-columns:minmax(0,1fr) auto} }
+.finding{color:color-mix(in srgb,var(--hms-parchment) 80%,transparent)}
+.finding p{margin:0;max-width:none}
+.finding-lead{font-size:var(--fs-sm);line-height:1.4;max-width:26em;color:inherit}
+.finding-figs{display:flex;align-items:flex-end;gap:var(--s-3);margin:var(--s-2) 0 var(--s-1)}
+.finding .fg{display:flex;flex-direction:column}
+.finding .num{font-family:var(--f-serif);font-weight:500;font-size:clamp(40px,4.6vw,58px);line-height:1;letter-spacing:-.02em;
+  font-variant-numeric:lining-nums tabular-nums;color:color-mix(in srgb,var(--hms-parchment) 78%,transparent)}
+.finding .now .num{color:var(--hms-lemon)}
+.finding .cap{font-size:var(--fs-xs);margin-top:4px;color:inherit}
+.finding .to{font-family:var(--f-serif);font-size:clamp(26px,3vw,36px);line-height:1;padding-bottom:18px;color:var(--hms-lemon);opacity:.8}
+.finding-note{font-size:var(--fs-xs);color:color-mix(in srgb,var(--hms-parchment) 70%,transparent)}
+.hero .lede span[data-h]{color:inherit}
+
+/* chapter lead: one quiet line; the caveats sit under the road */
+.fig-sub.lead{font-size:var(--fs-sm);color:var(--ink-3);margin:0 0 var(--s-1)}
+#fig-road .note{margin-top:var(--s-2)}
+#fig-road .counts{margin:var(--s-2) 0 0;font-size:var(--fs-md);color:var(--ink)}
+#fig-road .status:empty{display:none}
+
+/* county search shares the row with the distance and date (wide screens); below that it stacks above the road */
+#fig-road{position:relative}
+#fig-road .finder{margin:0 0 var(--s-3);padding:var(--s-2) var(--s-3);gap:var(--s-1) var(--s-3);flex-wrap:nowrap}
+#fig-road .finder-copy{flex:none}
+#fig-road .finder h3{font-size:var(--fs-sm);font-family:var(--f-sans);font-weight:600}
+@media (min-width:1000px){
+  #fig-road .finder{position:absolute;top:0;right:0;z-index:2;margin:0;flex-direction:column;align-items:flex-start;gap:4px;width:360px}
+  #fig-road .finder .controls{width:100%}
+  #fig-road .finder .ctl:first-child{flex:1}
+  #fig-road .field input[type="search"]{width:100%}
+  #road .road-head,#road .road-legend{padding-right:384px}
+}
+@media (max-width:999px){ #fig-road .finder{flex-wrap:wrap} }
+
+/* sidebar label */
+.railnav .rl{font-family:var(--f-sans);font-style:normal;font-size:var(--fs-xs);font-weight:600;color:var(--ink-3);letter-spacing:.04em;margin:0 0 var(--s-4)}
+@media (min-width:1120px){ .railnav{padding-top:var(--s-6)} .railnav .rl{padding-left:26px;margin-bottom:var(--s-3)} }
+.finding p{color:inherit}
+.finding .finding-lead{max-width:22em}
+.finding .finding-note{color:color-mix(in srgb,var(--hms-parchment) 70%,transparent)}
+@media (min-width:900px){ .hero-story{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center} }
+.hero-meta{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s-1) var(--s-5);margin:0 0 var(--s-2)}
+.hero-meta .kicker,.hero-meta .byline{margin:0}
+@media (min-width:900px){ .hero-story{align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)} }
+.finding .finding-lead{max-width:none}
+.finding .num{font-size:clamp(38px,4.2vw,52px)}
+.hero .lede{font-size:clamp(20px,1.9vw,24px)}
