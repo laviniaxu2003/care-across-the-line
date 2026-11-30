@@ -97,7 +97,9 @@ function threadInfo(){
   var dest=r.nearest_provider_state, same=dest!=null&&dest===r.state_abbr;
   return {row:r, dest:dest, same:same, cross:dest!=null&&!same&&!!byAbbr[dest]};
 }
-function hot(d){ var t=threadInfo(); return !!(t&&t.cross&&d.origin_abbr===t.row.state_abbr&&d.dest_abbr===t.dest); }
+/* the county's arrow shows only when no state is selected or the selected state is the county's own */
+function threadOn(t){ return !!(t&&t.cross&&(!selected||selected===threadState)); }
+function hot(d){ var t=threadInfo(); return !!(threadOn(t)&&d.origin_abbr===t.row.state_abbr&&d.dest_abbr===t.dest); }
 function isJourney(d){ return !!journey&&d.origin_abbr===journey.origin_abbr&&d.dest_abbr===journey.dest_abbr; }
 function touches(d){ return selected && (d.origin_abbr===selected || d.dest_abbr===selected); }
 function linksOf(a){ return cross.filter(function(d){return d.origin_abbr===a;})
@@ -233,7 +235,7 @@ function render(){
 function note(){
   var el=document.getElementById("catch-note"); if(!el) return;
   var t=threadInfo(), extra="";
-  if(t&&t.cross) extra=" <b>"+t.row.label+"</b>&rsquo;s nearest clinic is in "+byAbbr[t.dest].name+".";
+  if(threadOn(t)) extra=" <b>"+t.row.label+"</b>&rsquo;s nearest clinic is in "+byAbbr[t.dest].name+".";
   else if(t&&t.same) extra=" <b>"+t.row.label+"</b>&rsquo;s nearest clinic is in its own state.";
   if(showAll) el.innerHTML="All <b>"+C.cross_links+"</b> cross-state connections."+extra+
     " <button type='button' class='linkish' id='catch-top'>Show the six largest</button>";
