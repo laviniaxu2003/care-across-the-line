@@ -7,9 +7,10 @@
    people leaving a state that still has clinics. The map now has one view, the overview of every
    state, and clicking a state highlights it and fills the profile panel on the right.
 
-   Colour: ochre for states with no clinic left, violet for states that are the nearest option for
-   another state's residents and for the connections into them. Deliberately not red/blue,
-   which read as party colours on a US map.
+   Colour (Nov 30): the site's own burden/access poles. Ochre (--origin = --pol-1) for the state
+   where women live, violet (--dest = --pol-7) for the state holding their nearest clinic, and a
+   deep violet (--conn) for the connections, matching the bars in the side panel. Deliberately
+   not red/blue, which read as party colours on a US map.
 
    Revised Nov 2026 (2): the links are tapered ribbons rather than arrows. Width at the origin is
    still linear in women aged 15-44, so the encoding is unchanged, but each band narrows to a point
@@ -187,7 +188,7 @@ function role(r){
   return "other";
 }
 /* Every state on the map is one of three things, and the legend says exactly this:
-   an origin (Saffron, women live here), a destination (Ivy, their nearest clinic is
+   an origin (ochre, women live here), a destination (violet, their nearest clinic is
    here), or neither. Roles are taken from the connections currently drawn, so the
    colours can never disagree with the arrows. */
 function roleOf(abbr,drawn){
@@ -400,8 +401,9 @@ dcG.on("click",function(){ select("DC"); });
 /* legend: the three roles, then the quantitative scale. Nothing here that the
    map does not draw, and nothing the map draws that is not here. */
 var lg=d3.select("#catch-legend").html("");
-lg.append("span").html("<i class='sw' style='background:var(--origin)'></i>Origin &middot; women live here");
-lg.append("span").html("<i class='sw' style='background:var(--dest)'></i>Destination &middot; nearest clinic is here");
+// swatches use the same translucency as the map fills, so the key matches what the map shows
+lg.append("span").html("<i class='sw' style='background:var(--origin);opacity:.55'></i>Origin &middot; women live here");
+lg.append("span").html("<i class='sw' style='background:var(--dest);opacity:.5'></i>Destination &middot; nearest clinic is here");
 var ls=lg.append("span").append("svg").attr("width",250).attr("height",26)
   .attr("aria-label","Arrow width legend: stroke width is proportional to women aged 15 to 44");
 [[500000,"0.5M"],[2000000,"2M"],[4500000,"4.5M women"]].forEach(function(v,i){

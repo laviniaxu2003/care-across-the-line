@@ -16,7 +16,11 @@
    greater access       --pol-7          violet
    intermediate ranks   --pol-2..6       salmon, olive, grey, slate violet, orchid
    connections          --conn           deep violet (a shade of the destination colour)
-   brand / emphasis     --accent
+   catchment map        --origin = --pol-1 (ochre, where women live), --dest = --pol-7
+                        (violet, nearest clinic), --path = --conn, so the last map reads in
+                        the same burden/access terms as every other chart
+   links, focus ring    --link           violet
+   brand / emphasis     --accent         pink
    Hue never carries meaning alone: every chart pairs it with a legend, a
    direct label, position, or a data table.
    --------------------------------------------------------------------------- */
@@ -28,14 +32,12 @@
   --pol-1:#a36400; --pol-1-text:#a36400;
   --pol-2:#d46e56; --pol-3:#655b3a; --pol-4:#85848c; --pol-5:#635a7f; --pol-6:#9e6dbc;
   --pol-7:#703d9f; --pol-7-text:#703d9f;
-  /* The journey explorer has its own three semantic colours, validated as a set in
-     both modes (worst pair dE 9.0 protan light, 8.7 dark; all three clear 3:1).
-     They are deliberately separate from the seven-step policy scale above. */
-  --origin:#db7334;  /* Saffron: where women live */
-  --dest:#387133;    /* Ivy: the state holding their nearest clinic */
-  --path:#3d5196;    /* Indigo: the connection between them */
+  /* Catchment map: the policy poles, resolved through var() so dark mode follows them. */
+  --origin:var(--pol-1);  /* ochre: where women live, farther from care */
+  --dest:var(--pol-7);    /* violet: the state holding their nearest clinic */
   --conn:#3f1c63;                                  /* bands: a darker violet so they stand out over destination states */
-  --link:#3f51b5;                                  /* links and focus ring, as on main */
+  --path:var(--conn);     /* the connection between them */
+  --link:#703d9f;                                  /* links and focus ring: violet, 6:1 on the page */
   --retained:#8a909c; --neutral:#8d929b; --dot:#5b6170;
   --spot:#ff8fa6;
   --road-line:#f6f1dc;                             /* road centre line: a pale marking, visible under every CVD simulation */
@@ -59,8 +61,7 @@
   --pol-1:#c48026; --pol-1-text:#c48026;
   --pol-2:#efb867; --pol-3:#cbbd94; --pol-4:#7f858e; --pol-5:#ccb6f0; --pol-6:#7f55b9;
   --pol-7:#9e70cf; --pol-7-text:#9e70cf;
-  --conn:#d2b8f5; --link:#6d7ce4;
-  --origin:#d7763d; --dest:#007b5e; --path:#7189cf;
+  --conn:#d2b8f5; --link:#b48ee0;
   --retained:#9aa0ab; --neutral:#70757f; --dot:#9aa0ab; --spot:#c41e4a;
 }}
 :root[data-theme="dark"]{
@@ -70,8 +71,7 @@
   --pol-1:#c48026; --pol-1-text:#c48026;
   --pol-2:#efb867; --pol-3:#cbbd94; --pol-4:#7f858e; --pol-5:#ccb6f0; --pol-6:#7f55b9;
   --pol-7:#9e70cf; --pol-7-text:#9e70cf;
-  --conn:#d2b8f5; --link:#6d7ce4;
-  --origin:#d7763d; --dest:#007b5e; --path:#7189cf;
+  --conn:#d2b8f5; --link:#b48ee0;
   --retained:#9aa0ab; --neutral:#70757f; --dot:#9aa0ab; --spot:#c41e4a;
 }
 *{box-sizing:border-box}
