@@ -25,13 +25,13 @@ var msvg=d3.select(mapRoot).append("svg").attr("viewBox","0 0 975 610").attr("ro
 msvg.append("desc").attr("id","cmap-d").text("Counties colored by a 3 by 3 category: change in miles to the nearest abortion clinic and OB-GYNs per 10,000 women. Counts per category are in the legend below the map.");
 var pat=msvg.append("defs").append("pattern").attr("id","hatch").attr("patternUnits","userSpaceOnUse")
   .attr("width",5).attr("height",5).attr("patternTransform","rotate(45)");
-pat.append("rect").attr("width",5).attr("height",5).attr("fill","var(--surface-1)");
+pat.append("rect").attr("width",5).attr("height",5).attr("fill","var(--chart-bg)");
 pat.append("line").attr("x1",0).attr("y1",0).attr("x2",0).attr("y2",5).attr("stroke","var(--ink-3)").attr("stroke-width",1.4);
 var path=d3.geoPath();
 msvg.append("path").datum(nation).attr("d",path).attr("fill","var(--surface-2)");
 var cpaths=msvg.append("g").selectAll("path").data(feats).join("path").attr("d",path)
   .attr("stroke","none").style("cursor","pointer");
-msvg.append("path").datum(stateMesh).attr("d",path).attr("fill","none").attr("stroke","var(--surface-1)")
+msvg.append("path").datum(stateMesh).attr("d",path).attr("fill","none").attr("stroke","var(--chart-bg)")
   .attr("stroke-width",.9).attr("pointer-events","none");
 var mapMark=msvg.append("g").attr("pointer-events","none");
 function rowOf(f){ return byFips[String(f.id)]; }
@@ -111,11 +111,11 @@ function scatterDots(){
     .attr("cx",function(d){return x(d.drive_miles_change);}).attr("cy",function(d){return y(d.obgyn_per_10k_women);})
     .attr("r",function(d){ return st.hl&&!st.cell&&d.inc100_no_obgyn?3.4:2.6; })
     .attr("fill",function(d){ if(st.cell) return inCell(d)?color(d):"var(--dot)";
-      return st.hl&&d.inc100_no_obgyn?"var(--accent)":"var(--dot)"; })
+      return st.hl&&d.inc100_no_obgyn?"var(--hl)":"var(--dot)"; })
     .attr("fill-opacity",function(d){ if(st.cell) return inCell(d)?.9:.08;
       return st.hl? (d.inc100_no_obgyn?.95:.1) : .35; })
     .attr("stroke",function(d){ if(st.cell) return inCell(d)?"var(--ink)":"none";
-      return st.hl&&d.inc100_no_obgyn?"#fff":"none"; })
+      return st.hl&&d.inc100_no_obgyn?"var(--chart-bg)":"none"; })
     .attr("stroke-width",function(d){ return !st.cell&&st.hl&&d.inc100_no_obgyn?.6:.4; });
   scatterMarks();
 }
@@ -185,7 +185,7 @@ function matrix(){
       // expose aria-pressed, not drop it when off
       m.append("button").attr("type","button").attr("class","cell").attr("aria-pressed",on?"true":"false")
         .attr("aria-label","Distance change "+DIST[dc-1]+", OB-GYN supply "+SUP[sc-1]+": "+n+" counties")
-        .style("background","var(--b"+dc+(4-sc)+")").style("color",dark?"#fff":"#14161c")
+        .style("background","var(--b"+dc+(4-sc)+")").style("color",dark?"var(--on-bivar-light)":"var(--on-bivar-dark)")
         .text(ns.fmt(n)).on("click",function(){ st.cell=on?null:[dc,sc]; refresh(); });
     });
   });

@@ -36,7 +36,7 @@ function draw(){
       .attr("stroke","var(--ink-3)").attr("stroke-width",2.5);
     [[a,"var(--pol-7)",-1],[b,"var(--pol-1)",1]].forEach(function(p){
       svg.append("circle").attr("cx",x(p[0].pct_no_obgyn)).attr("cy",yy).attr("r",7.5).attr("fill",p[1])
-        .attr("stroke","var(--surface-1)").attr("stroke-width",2)
+        .attr("stroke","var(--chart-bg)").attr("stroke-width",2)
         .on("mousemove",function(e){ ns.tip(e,"<div class='t'>"+t+", "+p[0].policy_group.replace(/ \(.*/,"")+"</div>"+
           p[0].n_no_obgyn+" of "+p[0].n_counties+" counties ("+p[0].pct_no_obgyn.toFixed(1)+"%) had no OB-GYN in 2023"); })
         .on("mouseleave",ns.hideTip);

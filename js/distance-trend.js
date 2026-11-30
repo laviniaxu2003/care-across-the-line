@@ -135,7 +135,7 @@ function draw(){
     if(!(t.rank===1||t.rank===7)) return;
     var el=svg.append("text").attr("x",W-M.r-2).attr("text-anchor","end")
       .attr("font-size",12.5).attr("font-weight",600).attr("fill",TEXTCOLOR(t.rank))
-      .attr("paint-order","stroke").attr("stroke","var(--surface-1)").attr("stroke-width",3)
+      .attr("paint-order","stroke").attr("stroke","var(--chart-bg)").attr("stroke-width",3)
       .text(t.name);
     labels.push({el:el,key:t.rank});
   });
@@ -146,7 +146,7 @@ function draw(){
     cpath=lg.append("path").attr("fill","none").attr("stroke","var(--ink)").attr("stroke-width",2);
     if(lab0.c!=null){
       var cel=svg.append("text").attr("x",W-M.r-2).attr("text-anchor","end").attr("font-size",12.5).attr("font-weight",600)
-        .attr("fill","var(--ink)").attr("paint-order","stroke").attr("stroke","var(--surface-1)").attr("stroke-width",3).text(cty.name);
+        .attr("fill","var(--ink)").attr("paint-order","stroke").attr("stroke","var(--chart-bg)").attr("stroke-width",3).text(cty.name);
       labels.push({el:cel,key:"c"});
     }
   }
@@ -157,9 +157,9 @@ function draw(){
   var ann=KEY.map(function(ym){
     var d=TIERS[0].values.filter(function(v){return v.ym===ym;})[0];
     var c=ag.append("circle").attr("cy",y(d.v)).attr("r",4.5)
-      .attr("fill","var(--pol-1)").attr("stroke","var(--surface-1)").attr("stroke-width",2);
+      .attr("fill","var(--pol-1)").attr("stroke","var(--chart-bg)").attr("stroke-width",2);
     var t=ag.append("text").attr("y",y(d.v)+pos[ym][2]).attr("text-anchor",pos[ym][0])
-      .attr("font-size",12).attr("fill","var(--ink)").attr("paint-order","stroke").attr("stroke","var(--surface-1)").attr("stroke-width",3)
+      .attr("font-size",12).attr("fill","var(--ink)").attr("paint-order","stroke").attr("stroke","var(--chart-bg)").attr("stroke-width",3)
       .text(ns.f1(d.v)+" mi"+(narrow?"":", "+d3.timeFormat("%b %Y")(d.date)));
     return {c:c,t:t,date:d.date,dx:pos[ym][1]};
   });
@@ -176,9 +176,9 @@ function draw(){
     // as a data point of its own where lines run close together
     dots.selectAll("circle").data(vis).join("circle").attr("r",3).attr("cx",x(cursor))
       .attr("cy",function(t){return y(val(t.rank,ym));}).attr("fill",function(t){return COLOR(t.rank);})
-      .attr("stroke","var(--surface-1)").attr("stroke-width",1.5);
+      .attr("stroke","var(--chart-bg)").attr("stroke-width",1.5);
     if(cty&&cval(ym)!=null) dots.append("circle").attr("r",3).attr("cx",x(cursor)).attr("cy",y(cval(ym)))
-      .attr("fill","var(--ink)").attr("stroke","var(--surface-1)").attr("stroke-width",1.5);
+      .attr("fill","var(--ink)").attr("stroke","var(--chart-bg)").attr("stroke-width",1.5);
   }
   function place(){ placeMarks(); setReadout(); }
   // everything that depends on the time scale; k (0..1) blends the end labels between ranges

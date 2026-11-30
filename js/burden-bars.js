@@ -64,7 +64,7 @@ function drawArea(W){
   var g=svg.append("g").selectAll("rect").data(geo).join("rect")
     .attr("x",function(r){return r.x0+gap/2;}).attr("y",function(r){return r.top;})
     .attr("width",function(r){return Math.max(1,r.x1-r.x0-gap);}).attr("height",function(r){return y(0)-r.top;})
-    .attr("fill",function(r){return r.d.highlight?"var(--accent)":r.d.is_other?"var(--surface-2)":"var(--retained)";})
+    .attr("fill",function(r){return r.d.highlight?"var(--hl)":r.d.is_other?"var(--surface-2)":"var(--retained)";})
     .call(outline)
     .on("mousemove",function(e,r){ var d=r.d;
       ns.tip(e,"<div class='t'>"+d.label+"</div>"+d.share_pct.toFixed(2)+"% of the total burden<br>"+
@@ -96,9 +96,9 @@ function drawArea(W){
   if(hg.length){
     var bx0=hg[0].x0+gap/2, bx1=hg[hg.length-1].x1-gap/2, by=30;
     svg.append("path").attr("d","M"+bx0+","+(by+6)+"V"+by+"H"+bx1+"V"+(by+6)).attr("fill","none")
-      .attr("stroke","var(--accent)").attr("stroke-width",1.5);
+      .attr("stroke","var(--hl)").attr("stroke-width",1.5);
     svg.append("text").attr("x",(bx0+bx1)/2).attr("y",by-7).attr("text-anchor","middle").attr("font-size",13).attr("font-weight",600)
-      .attr("fill","var(--accent)").text(pct(top3)+" combined, TX + LA + TN");
+      .attr("fill","var(--pol-1-text)").text(pct(top3)+" combined, TX + LA + TN");
   }
 }
 
@@ -123,7 +123,7 @@ function drawBars(W){
     }).on("mouseleave",ns.hideTip);
   g.append("rect").attr("x",x(0)).attr("y",5).attr("height",rowH-10)
     .attr("width",function(d){return Math.max(1,x(d.share_pct)-x(0));})
-    .attr("fill",function(d){return d.highlight?"var(--accent)":d.is_other?"var(--surface-2)":"var(--retained)";})
+    .attr("fill",function(d){return d.highlight?"var(--hl)":d.is_other?"var(--surface-2)":"var(--retained)";})
     .call(outline);
   g.append("text").attr("x",M.l-10).attr("y",rowH/2+4).attr("text-anchor","end").attr("font-size",12.5)
     .attr("fill",function(d){return d.highlight?"var(--ink)":"var(--ink-2)";})
@@ -135,13 +135,13 @@ function drawBars(W){
   var hi=rows.map(function(d,i){return d.highlight?i:-1;}).filter(function(i){return i>=0;});
   if(hi.length&&!narrow){
     var y0=M.t+hi[0]*rowH+5, y1=M.t+hi[hi.length-1]*rowH+rowH-5, bx=W-M.r-annW+56;
-    svg.append("path").attr("d","M"+bx+","+y0+"h8V"+y1+"h-8").attr("fill","none").attr("stroke","var(--accent)").attr("stroke-width",1.5);
-    svg.append("text").attr("x",bx+16).attr("y",(y0+y1)/2-4).attr("font-size",13).attr("font-weight",600).attr("fill","var(--accent)")
+    svg.append("path").attr("d","M"+bx+","+y0+"h8V"+y1+"h-8").attr("fill","none").attr("stroke","var(--hl)").attr("stroke-width",1.5);
+    svg.append("text").attr("x",bx+16).attr("y",(y0+y1)/2-4).attr("font-size",13).attr("font-weight",600).attr("fill","var(--hl)")
       .text(pct(top3)+" combined");
     svg.append("text").attr("x",bx+16).attr("y",(y0+y1)/2+13).attr("font-size",11.5).attr("fill","var(--ink-2)")
       .text("TX + LA + TN");
   } else if(hi.length){
-    d3.select(root).append("p").attr("class","counts").html("<b style='color:var(--accent)'>Texas + Louisiana + Tennessee: "+pct(top3)+" combined</b>");
+    d3.select(root).append("p").attr("class","counts").html("<b style='color:var(--pol-1-text)'>Texas + Louisiana + Tennessee: "+pct(top3)+" combined</b>");
   }
 }
 

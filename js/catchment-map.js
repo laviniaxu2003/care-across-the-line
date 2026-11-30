@@ -65,7 +65,7 @@ svg.append("title").attr("id","map-title").text("Cross-state nearest-clinic catc
 var desc=svg.append("desc").attr("id","map-desc");
 var g=svg.append("g").attr("transform","translate(15,10)");
 var shapes=g.append("g").selectAll("path").data(states.features).join("path")
-  .attr("d",path).attr("stroke","var(--surface-1)").attr("stroke-width",1).style("cursor","pointer");
+  .attr("d",path).attr("stroke","var(--chart-bg)").attr("stroke-width",1).style("cursor","pointer");
 var linkG=g.append("g");
 var circG=g.append("g");
 var labG=g.append("g");
@@ -78,7 +78,7 @@ if(dcc){
     .attr("stroke","var(--ink-3)");
   dcG.append("circle").attr("cx",dcc[0]).attr("cy",dcc[1]).attr("r",4).attr("fill","var(--ink)");
   dcG.append("text").attr("x",dcc[0]+37).attr("y",dcc[1]+40).attr("font-size",14).attr("fill","var(--ink)")
-    .attr("paint-order","stroke").attr("stroke","var(--surface-1)").attr("stroke-width",3).text("DC");
+    .attr("paint-order","stroke").attr("stroke","var(--chart-bg)").attr("stroke-width",3).text("DC");
   dcG.append("rect").attr("x",dcc[0]-8).attr("y",dcc[1]-8).attr("width",72).attr("height",58).attr("fill","transparent");
 }
 
@@ -163,7 +163,7 @@ function drawLinks(){
   all.select(".dl").attr("x",function(d){return d.lab[0];}).attr("y",function(d){return d.lab[1]+4;})
     .attr("text-anchor","middle").attr("font-size",12).attr("font-weight",600)
     .attr("fill","var(--ink)").attr("paint-order","stroke")
-    .attr("stroke","var(--surface-1)").attr("stroke-width",3.5)
+    .attr("stroke","var(--chart-bg)").attr("stroke-width",3.5)
     .attr("pointer-events","none").text(function(d){return d.showLab?d.dest_abbr:"";});
   all.transition().duration(FADE).style("opacity",1);
   all.select(".ln").transition().duration(FADE).attr("stroke-opacity",bandOpacity);
@@ -216,7 +216,7 @@ function render(){
   shapes.transition().duration(FADE)
     .attr("fill",function(f){return fillFor(f,drawn)[0];})
     .attr("fill-opacity",function(f){return fillFor(f,drawn)[1];});
-  shapes.attr("stroke",function(f){ return byName[f.properties.name].abbr===selected?"var(--ink)":"var(--surface-1)"; })
+  shapes.attr("stroke",function(f){ return byName[f.properties.name].abbr===selected?"var(--ink)":"var(--chart-bg)"; })
     .attr("stroke-width",function(f){ return byName[f.properties.name].abbr===selected?1.8:1; });
   shapes.filter(function(f){return byName[f.properties.name].abbr===selected;}).raise();
   circG.selectAll("*").remove(); labG.selectAll("*").remove();
@@ -264,13 +264,13 @@ function car(g){
   g.append("path").attr("d","M-10.5,2.4L-10.5,0.3C-10.5,-0.8 -9.9,-1.3 -8.8,-1.55L-5.4,-2.2"+
       "C-4,-4 -2.3,-4.9 -0.2,-5L2.6,-5C4.6,-4.9 6.2,-4.1 7.4,-2.5L9.6,-1.7"+
       "C10.7,-1.3 11,-0.7 11,0.4L11,2.4Z")
-    .attr("fill","var(--ink)").attr("stroke","var(--surface-1)").attr("stroke-width",1.1)
+    .attr("fill","var(--ink)").attr("stroke","var(--chart-bg)").attr("stroke-width",1.1)
     .attr("stroke-linejoin","round");
   g.append("path").attr("d","M-4.6,-2.3C-3.5,-3.6 -2.2,-4.1 -0.4,-4.2L2.4,-4.2C3.9,-4.1 5,-3.5 5.9,-2.4Z")
-    .attr("fill","var(--surface-1)").attr("fill-opacity",.75);
+    .attr("fill","var(--chart-bg)").attr("fill-opacity",.75);
   [[-5.9,2.4],[6.1,2.4]].forEach(function(w){
     g.append("circle").attr("cx",w[0]).attr("cy",w[1]).attr("r",2.2)
-      .attr("fill","var(--ink)").attr("stroke","var(--surface-1)").attr("stroke-width",1.1);
+      .attr("fill","var(--ink)").attr("stroke","var(--chart-bg)").attr("stroke-width",1.1);
   });
 }
 function play(d){
@@ -294,7 +294,7 @@ function play(d){
       .call(function(c){ if(reduce) return c.attr("r",17).attr("stroke-opacity",.5);
         c.transition().duration(700).ease(d3.easeCubicOut).attr("r",24).attr("stroke-opacity",0).remove(); });
     carG.append("circle").attr("cx",end[0]).attr("cy",end[1]).attr("r",5.5)
-      .attr("fill","var(--dest)").attr("stroke","var(--surface-1)").attr("stroke-width",2);
+      .attr("fill","var(--dest)").attr("stroke","var(--chart-bg)").attr("stroke-width",2);
     profile();
   }
   if(!ok||reduce){
