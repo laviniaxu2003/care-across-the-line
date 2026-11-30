@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
-<link rel="stylesheet" href="css/style.css?v=41">
+<link rel="stylesheet" href="css/style.css?v=51">
 <script src="js/theme.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
@@ -45,7 +45,11 @@
 
 <header class="hero">
   <p class="kicker">Four years after <i>Dobbs</i></p>
-  <h1>Care Across the Line</h1>
+  <div class="hero-top">
+    <h1>Care Across the <em>Line</em></h1>
+    <!-- a road leaving the title: edge lines and a dashed centre line, running off the page -->
+    <span class="hero-road" aria-hidden="true"></span>
+  </div>
   <p class="lede">Access to abortion care depends on <b>geography</b>, on <b>local healthcare resources</b>,
      and on <b>networks that cross state lines</b>.</p>
   <p class="byline">Claire Gutermuth &middot; Chloe Qiu &middot; Lavinia Xu &middot; CS 1710 &middot; Data through July 2026</p>
@@ -55,11 +59,13 @@
 <section id="distance" aria-labelledby="h-distance">
   <p class="stage">Distance</p>
   <h2 id="h-distance">How far would you have to travel for abortion care?</h2>
-  <div id="county-find">
-    <h3>Find your county</h3>
+  <div id="county-find" class="finder">
+    <div class="finder-copy"><h3>Find your county</h3>
+      <p>See how far its nearest clinic is, and watch the road below change.</p></div>
     <div class="controls">
       <div class="ctl"><label class="lab" for="find-input">County</label>
-        <input type="search" id="find-input" list="county-list" placeholder="e.g. Hinds, MS" autocomplete="off"></div>
+        <span class="field"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/></svg>
+        <input type="search" id="find-input" list="county-list" placeholder="e.g. Hinds, MS" autocomplete="off"></span></div>
       <div class="ctl"><span class="lab">&nbsp;</span><button type="button" class="plain" id="find-clear">Clear</button></div>
     </div>
     <div class="status" id="st-find" role="status"></div>
@@ -124,7 +130,7 @@ laws changed.</p>
 </section>
 
 <!-- B. CONCENTRATION -->
-<section id="concentration" aria-labelledby="h-conc">
+<section id="concentration" class="plate" aria-labelledby="h-conc">
   <p class="stage">Where distance grew</p>
   <h2 id="h-conc">Which states account for the greatest added distance burden?</h2>
   <p>Weighting each county&rsquo;s added miles by the women aged 15&ndash;44 living there, three states carry
@@ -291,7 +297,7 @@ laws changed.</p>
 </section>
 
 <!-- F. PLANNING -->
-<section id="planning" aria-labelledby="h-plan">
+<section id="planning" class="wash" aria-labelledby="h-plan">
   <p class="stage">What follows</p>
   <h2 id="h-plan">What this means for planning</h2>
   <p>These data show where the nearest clinic is and what care exists nearby. Three things follow.</p>
@@ -326,6 +332,6 @@ laws changed.</p>
 <script src="js/catchment-map.js?v=29"></script>
 <script src="js/county-find.js?v=14"></script>
 <script src="js/main.js?v=21"></script>
-<script src="js/section-nav.js?v=13"></script>
+<script src="js/section-nav.js?v=14"></script>
 </body>
 </html>

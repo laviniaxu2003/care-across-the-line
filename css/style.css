@@ -178,16 +178,32 @@ p{font-size:var(--fs-body);margin:0 0 var(--s-4);color:var(--ink-2);max-width:va
 p b,p strong{color:var(--ink);font-weight:600}
 .kicker,.stage{font-family:var(--f-sans);font-size:var(--fs-sm);font-weight:600;color:var(--accent);margin:0 0 var(--s-3);letter-spacing:0}
 
-/* hero */
-.hero{padding-block:var(--s-8) var(--s-5)}
-.lede{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-lede);line-height:1.4;max-width:none;margin:var(--s-4) 0 0;color:var(--ink-2)}
-.lede b{color:var(--ink);font-weight:600}
-.byline{font-size:var(--fs-sm);color:var(--ink-3);margin:var(--s-5) 0 0}
+/* hero: the one dark surface at the top. An Indigo band (the road at dusk) with the title, a Lemon
+   dashed centre line leaving the word "Line", and the road running off the page. */
+.hero{--band:var(--hms-indigo);--chart-bg:var(--band);position:relative;background:var(--band);color:var(--hms-parchment);
+  box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax);padding-block:var(--s-6) var(--s-6)}
+.hero .kicker{color:var(--hms-lemon);margin:0 0 var(--s-2)}
+.hero-top{display:flex;align-items:center;gap:var(--s-4);margin:0 0 var(--s-4)}
+.hero h1{font-size:clamp(38px,5.2vw,64px);font-weight:500;letter-spacing:-.02em;line-height:1.04;color:var(--hms-parchment);flex:none;text-wrap:balance}
+.hero h1 em{font-style:italic;font-weight:500;color:var(--hms-lemon)}
+.hero-road{flex:1;height:16px;min-width:48px;margin:.35em -60vw 0 0;
+  border-block:1.5px solid color-mix(in srgb,var(--hms-parchment) 38%,transparent);
+  background:linear-gradient(90deg,var(--hms-lemon) 0 16px,transparent 16px 30px) center/30px 2px repeat-x}
+.lede{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-lede);line-height:1.38;max-width:none;margin:0;color:color-mix(in srgb,var(--hms-parchment) 88%,transparent)}
+.lede b{font-weight:600;color:var(--hms-parchment)}
+.byline{font-size:var(--fs-xs);color:color-mix(in srgb,var(--hms-parchment) 68%,transparent);margin:var(--s-4) 0 0}
+@media (max-width:620px){ .hero-top{flex-direction:column;align-items:stretch;gap:var(--s-3)} .hero-road{margin:0 -16px 0 0;flex:none} }
 
-/* chapters: whitespace and the chapter label do the separating, not rules */
+/* chapters: surfaces change with the story (parchment, white plate, creme wash); a ring marks each opening */
 section{padding-block:var(--s-7) var(--s-5)}
+section.plate,section.wash{--band:var(--surface-1);--chart-bg:var(--band);position:relative;background:var(--band);
+  box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax)}
+section.wash{--band:var(--accent-wash)}
+section.plate{padding-bottom:var(--s-6)}
+.stage{display:flex;align-items:center;gap:var(--s-2)}
+.stage::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent);background:var(--chart-bg,var(--page))}
 .transition{font-family:var(--f-serif);font-weight:500;font-style:italic;font-size:clamp(20px,2.2vw,25px);
-  line-height:1.3;color:var(--ink);margin:var(--s-7) 0 0;max-width:none}
+  line-height:1.3;color:var(--ink);margin:var(--s-7) 0 0;max-width:30em}
 
 /* ---- stat tiles: figures on the page, not cards ---- */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s-5);margin:var(--s-5) 0 0}
@@ -356,16 +372,17 @@ button.linkish:hover{color:var(--ink)}
 .chip:disabled{opacity:.45;cursor:default}
 .chip:disabled:hover{border-color:var(--control);color:var(--ink-2)}
 
-/* the one pull statement: a Creme highlight, used once */
-.msg{background:var(--accent-wash);color:var(--ink);border-radius:var(--radius);padding:var(--s-6) var(--s-6);margin:var(--s-3) 0 0}
-.msg .big{font-family:var(--f-serif);font-size:clamp(24px,3vw,34px);font-weight:600;
-  line-height:1.2;letter-spacing:-.012em;margin:0 0 var(--s-3);max-width:none;color:var(--ink)}
-.msg .big em{font-style:normal;color:var(--accent)}
-.msg p{color:var(--ink-2);margin:0}
+/* the key finding: Indigo, Lemon emphasis, and a dashed state line crossing the panel */
+.msg{background:var(--hms-indigo);color:var(--hms-parchment);border-radius:var(--radius);padding:var(--s-6);margin:var(--s-3) 0 0}
+.msg .big{font-family:var(--f-serif);font-size:clamp(24px,3vw,34px);font-weight:500;
+  line-height:1.22;letter-spacing:-.012em;margin:0 0 var(--s-4);padding-bottom:var(--s-4);max-width:none;color:var(--hms-parchment);
+  border-bottom:2px dashed color-mix(in srgb,var(--hms-lemon) 55%,transparent)}
+.msg .big em{font-style:normal;color:var(--hms-lemon);font-weight:600}
+.msg p{color:color-mix(in srgb,var(--hms-parchment) 88%,transparent);margin:0}
 
 ul.take{list-style:none;padding:0;margin:var(--s-5) 0 0;display:grid;gap:var(--s-4);max-width:var(--measure);font-size:var(--fs-body)}
 ul.take li{display:grid;grid-template-columns:34px 1fr;gap:var(--s-3);color:var(--ink-2)}
-ul.take .num{font-family:var(--f-serif);font-size:18px;color:var(--accent);font-weight:600;padding-top:1px;font-variant-numeric:lining-nums tabular-nums}
+ul.take .num{font-family:var(--f-serif);font-size:21px;color:var(--accent);font-weight:600;padding-top:1px;font-variant-numeric:lining-nums tabular-nums}
 ul.take b{color:var(--ink);font-weight:600}
 ul.take .ev{display:block;font-size:var(--fs-md);color:var(--ink-3);margin-top:4px}
 
@@ -433,3 +450,50 @@ footer a{color:var(--ink-2)}
 .lead-in{margin-top:var(--s-6)}
 section,header.hero{scroll-margin-top:var(--nav-h)}
 input,button,select,textarea{font-family:inherit}
+
+/* county search: a labelled tool, not a bare form */
+.finder{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3) var(--s-5);background:var(--accent-wash);
+  border-radius:var(--radius);padding:var(--s-4) var(--s-5);margin:0 0 var(--s-5)}
+.finder-copy{flex:1 1 240px}
+.finder h3{margin:0 0 2px;font-size:var(--fs-h3)}
+.finder-copy p{margin:0;font-size:var(--fs-sm);color:var(--ink-2)}
+.finder .controls{margin:0;gap:var(--s-2);flex-wrap:nowrap;align-items:center}
+.finder .ctl > .lab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.field{position:relative;display:block}
+.field svg{position:absolute;left:12px;top:50%;margin-top:-9px;color:var(--accent);pointer-events:none}
+.field input[type="search"]{width:min(320px,70vw);min-height:46px;padding:8px 12px 8px 40px;font-size:var(--fs-body);
+  border:1.5px solid var(--control);border-radius:999px;background:var(--surface-1)}
+.field input[type="search"]:focus{border-color:var(--accent)}
+.finder button.plain{border-radius:999px;min-height:46px;padding:8px 18px;background:none;font-weight:500}
+.finder .status:empty{display:none}
+.finder .status,.finder .counts{flex-basis:100%;margin:0;padding:0;text-align:left}
+.finder .counts{font-size:var(--fs-md);color:var(--ink)}
+@media (max-width:620px){ .finder{padding:var(--s-4)} .finder .controls{flex-wrap:wrap;width:100%} .finder .ctl:first-child{flex:1 1 200px} .field input[type="search"]{width:100%} }
+
+/* ---- the journey rail: chapters are stops on one line; the line fills as you read ---- */
+.railnav ol{position:relative}
+.nav-progress{display:none}
+@media (max-width:1119px){
+  nav{position:sticky}
+  nav::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:calc(var(--sp,0) * 100%);background:var(--accent)}
+}
+@media (min-width:1120px){
+  .railnav{background:var(--page)}
+  .railnav ol{padding-left:26px;--fill:0px}
+  .railnav ol::before{content:"";position:absolute;left:5px;top:var(--t0,17px);height:var(--th,100px);border-left:2px dashed var(--control)}
+  .railnav ol::after{content:"";position:absolute;left:5px;top:var(--t0,17px);width:2px;height:var(--fill);background:var(--accent)}
+  .railnav li{position:relative}
+  .railnav a{display:block;padding:5px 0 9px}
+  .railnav a::before{content:counter(r,decimal-leading-zero);display:block;position:static;font-family:var(--f-sans);
+    font-size:var(--fs-xs);font-weight:600;color:var(--ink-3);width:auto;margin:0 0 1px;letter-spacing:.02em}
+  .railnav a::after{content:"";position:absolute;left:-26px;top:7px;width:12px;height:12px;border-radius:50%;
+    background:var(--page);border:2px solid var(--control);z-index:1}
+  .railnav li.done a::after{border-color:var(--accent)}
+  .railnav a[aria-current="true"]::after{background:var(--accent);border-color:var(--accent);outline:3px solid color-mix(in srgb,var(--accent) 28%,transparent)}
+  .railnav a[aria-current="true"]::before{color:var(--accent)}
+  .railnav a{font-size:var(--fs-md);line-height:1.3}
+  .railnav .rl{font-size:var(--fs-md);margin:0 0 var(--s-5)}
+  .railnav .foot{padding-left:26px}
+}
+.hero > h1{margin:0 0 var(--s-4)}
+@media (max-width:620px){ .finder .ctl:last-child{width:auto} .finder .controls{flex-wrap:nowrap} .finder .ctl:first-child{flex:1 1 auto;min-width:0} }
