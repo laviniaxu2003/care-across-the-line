@@ -52,6 +52,7 @@
   --link:var(--hms-crimson);
   --tip-bg:var(--hms-ink); --tip-fg:var(--hms-parchment);
   --shadow:0 6px 24px rgba(30,30,30,.18);
+  --rail-bg:color-mix(in srgb,var(--hms-mortar) 12%,var(--hms-parchment));   /* sidebar: warm neutral, one step off the page */
 }
 
 /* ---- 3. data tokens: light ---- */
@@ -104,6 +105,7 @@
   --page:var(--hms-ink); --surface-1:#272726; --surface-2:#2D2D2B;
   --ink:var(--hms-parchment); --ink-2:#D0D0CB; --ink-3:#A3ADB3;       /* Slate, lifted for text */
   --rule:#3A3C3D; --rule-strong:#585D60; --control:#7A8387;
+  --rail-bg:color-mix(in srgb,var(--hms-mortar) 10%,var(--hms-ink));
   --accent:#E8697C; --on-accent:#1E1E1E;                              /* Crimson, lifted to stay visible on Ink */
   --accent-wash:#2F2B22;
   --focus:#7FA6D6;                                                    /* Blue Bonnet, lifted */
@@ -120,6 +122,7 @@
   --page:var(--hms-ink); --surface-1:#272726; --surface-2:#2D2D2B;
   --ink:var(--hms-parchment); --ink-2:#D0D0CB; --ink-3:#A3ADB3;
   --rule:#3A3C3D; --rule-strong:#585D60; --control:#7A8387;
+  --rail-bg:color-mix(in srgb,var(--hms-mortar) 10%,var(--hms-ink));
   --accent:#E8697C; --on-accent:#1E1E1E;
   --accent-wash:#2F2B22;
   --focus:#7FA6D6;
@@ -181,23 +184,24 @@ p b,p strong{color:var(--ink);font-weight:600}
 /* hero: the one dark surface at the top. An Indigo band (the road at dusk) with the title, a Lemon
    dashed centre line leaving the word "Line", and the road running off the page. */
 .hero{--band:var(--hms-indigo);--chart-bg:var(--band);position:relative;background:var(--band);color:var(--hms-parchment);
-  box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax);padding-block:var(--s-6) var(--s-6)}
+  box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax -1px -100vmax);padding-block:var(--s-5) var(--s-5)}
 .hero .kicker{color:var(--hms-lemon);margin:0 0 var(--s-2)}
-.hero-top{display:flex;align-items:center;gap:var(--s-4);margin:0 0 var(--s-4)}
+.hero-top{display:flex;align-items:center;gap:var(--s-4);margin:0 0 var(--s-3)}
 .hero h1{font-size:clamp(38px,5.2vw,64px);font-weight:500;letter-spacing:-.02em;line-height:1.04;color:var(--hms-parchment);flex:none;text-wrap:balance}
 .hero h1 em{font-style:italic;font-weight:500;color:var(--hms-lemon)}
-.hero-road{flex:1;height:16px;min-width:48px;margin:.35em -60vw 0 0;
+.hero-road{flex:1;height:16px;min-width:48px;margin:.35em 0 0;
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 45%,transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 45%,transparent 100%);
   border-block:1.5px solid color-mix(in srgb,var(--hms-parchment) 38%,transparent);
   background:linear-gradient(90deg,var(--hms-lemon) 0 16px,transparent 16px 30px) center/30px 2px repeat-x}
 .lede{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-lede);line-height:1.38;max-width:none;margin:0;color:color-mix(in srgb,var(--hms-parchment) 88%,transparent)}
 .lede b{font-weight:600;color:var(--hms-parchment)}
-.byline{font-size:var(--fs-xs);color:color-mix(in srgb,var(--hms-parchment) 68%,transparent);margin:var(--s-4) 0 0}
-@media (max-width:620px){ .hero-top{flex-direction:column;align-items:stretch;gap:var(--s-3)} .hero-road{margin:0 -16px 0 0;flex:none} }
+.byline{font-size:var(--fs-xs);color:color-mix(in srgb,var(--hms-parchment) 68%,transparent);margin:var(--s-3) 0 0}
+@media (max-width:620px){ .hero-top{flex-direction:column;align-items:stretch;gap:var(--s-3)} .hero-road{flex:none} }
 
 /* chapters: surfaces change with the story (parchment, white plate, creme wash); a ring marks each opening */
 section{padding-block:var(--s-7) var(--s-5)}
 section.plate,section.wash{--band:var(--surface-1);--chart-bg:var(--band);position:relative;background:var(--band);
-  box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax)}
+  box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax -1px -100vmax)}
 section.wash{--band:var(--accent-wash)}
 section.plate{padding-bottom:var(--s-6)}
 .stage{display:flex;align-items:center;gap:var(--s-2)}
@@ -495,5 +499,39 @@ input,button,select,textarea{font-family:inherit}
   .railnav .rl{font-size:var(--fs-md);margin:0 0 var(--s-5)}
   .railnav .foot{padding-left:26px}
 }
-.hero > h1{margin:0 0 var(--s-4)}
+.hero > h1{margin:0 0 var(--s-3)}
 @media (max-width:620px){ .finder .ctl:last-child{width:auto} .finder .controls{flex-wrap:nowrap} .finder .ctl:first-child{flex:1 1 auto;min-width:0} }
+
+/* ---- polish ---- */
+section#distance{padding-top:var(--s-4)}
+#distance h2{margin-bottom:var(--s-3)}
+#distance > p{margin-bottom:var(--s-3)}
+/* county finder: quieter, shorter */
+.finder{background:color-mix(in srgb,var(--accent-wash) 62%,var(--page));padding:var(--s-3) var(--s-4);margin:0 0 var(--s-4);gap:var(--s-2) var(--s-4)}
+.finder h3{font-size:17px;margin:0}
+.finder-copy p{font-size:var(--fs-xs);line-height:1.4}
+.field input[type="search"]{min-height:40px;padding:6px 12px 6px 38px;font-size:var(--fs-md)}
+.field svg{left:11px;margin-top:-8px;width:16px;height:16px}
+.finder button.plain{min-height:40px;padding:6px 16px}
+.finder .counts{font-size:var(--fs-sm)}
+@media (min-width:1120px){
+  /* sidebar: a warm neutral, one step off the page, so the story column reads as the main surface */
+  .railnav{background:var(--rail-bg);border-right:1px solid var(--rule)}
+  .railnav li{margin:0 0 var(--s-1)}
+  .railnav a{padding:6px 0 10px}
+  .railnav ol::before{left:5px}
+  .railnav a::after{width:10px;height:10px;left:-25px;top:8px;background:var(--rail-bg)}
+  .railnav a[aria-current="true"]::after{transform:scale(1.35);outline-width:2px}
+  .railnav a[aria-current="true"]{font-weight:600;color:var(--ink)}
+  .railnav a[aria-current="true"]::before{color:var(--accent)}
+  .railnav .rl{margin:0 0 var(--s-4)}
+}
+@media (max-width:480px){
+  nav .wrap{gap:var(--s-2)}
+  nav .brand{font-size:15px}
+  nav a.lnk{font-size:12px}
+  nav a.lnk + a.lnk{margin-left:var(--s-2)}
+  .theme-toggle{margin-left:var(--s-2);padding:4px 8px;min-width:34px;justify-content:center}
+}
+#distance > p{font-size:var(--fs-md);line-height:1.5;max-width:none}
+#fig-road{margin-top:var(--s-4)}
