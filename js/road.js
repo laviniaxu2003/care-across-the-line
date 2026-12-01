@@ -1,6 +1,7 @@
 /* VIEW A2 (editorial companion to the trend line): "the road that keeps getting longer".
    The same series the line chart plots - mean_drive_miles_weighted for policy rank 1,
-   the Most Restrictive group - read at the three months the chart already annotates.
+   the Most Restrictive group - read at three months: before Dobbs, the first month after,
+   and the latest month in the data.
    Length along a fixed winding path is proportional to that average, so the road is a
    SCHEMATIC of a distance, not a route: no clinic coordinates, no geography, no claim
    about any individual's journey. The line chart below carries the full series. */
@@ -10,9 +11,12 @@ window.CATL.road = function(rows, sel){
 var ns=window.CATL;
 var root=document.querySelector(sel);
 var r1={}; rows.forEach(function(d){ if(d.policy_rank===1) r1[d.ym]=d.mean_drive_miles_weighted; });
+/* Three months: before the decision, the first month after it, and the latest month in the
+   data. The story is about access four years on, so the third stop is the end of the series
+   rather than a point early in the aftermath. */
 var STOPS=[{ym:"2022-05",label:"May 2022",note:"the month before the decision"},
            {ym:"2022-07",label:"July 2022",note:"the first month after"},
-           {ym:"2023-01",label:"January 2023",note:"eight months after"}]
+           {ym:"2026-07",label:"July 2026",note:"four years after the decision"}]
   .filter(function(s){ return r1[s.ym]!=null; })
   .map(function(s){ s.mi=r1[s.ym]; return s; });
 if(STOPS.length<2) return ns.fail(sel,"the Most Restrictive series is missing its key months");
@@ -333,8 +337,8 @@ function applyCounty(){
 }
 
 /* ---- the road advances as it scrolls, keyed to the Compare buttons. B is the bottom edge of the button
-   row, VH the viewport height. May until the whole row is in view (B <= VH-16): July. A short extra
-   distance D later (B <= VH-16-D): January. D is chosen so that when January fires the whole graphic,
+   row, VH the viewport height. May until the whole row is in view (B <= VH-16): July 2022. A short extra
+   distance D later (B <= VH-16-D): July 2026. D is chosen so that when the last date fires the whole graphic,
    from the legend's top to the buttons, still sits below the 58px nav. Only a boundary crossing moves
    the date, with 8px of hysteresis, so resting on a boundary never makes the road flip. ---- */
 var NAV=58, EDGE=16, HYST=8, zone=0, ticking=false;

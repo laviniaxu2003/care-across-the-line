@@ -9,8 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;0,9..144,900;1,9..144,700&display=swap">
-<link rel="stylesheet" href="../css/style.css?v=3">
+<link rel="stylesheet" href="../css/style.css?v=38">
 <style>
+  /* group colours follow the story: ochre = restrictive (burden), grey = between, violet = protective (access) */
+  :root{--restrict:var(--pol-1);--tier-mid:var(--pol-4);--protect:var(--pol-7)}
   .note-bar{background:var(--surface-2);border-bottom:1px solid var(--rule);padding:12px 0;
     font-family:var(--f-mono);font-size:12px;color:var(--ink-3)}
   figure + figure{margin-top:36px}
@@ -50,7 +52,7 @@
     <p class="fig-sub">Footprint area is proportional to the rate. Groups are the two most restrictive policy
       tiers, the two most protective, and everything between.</p>
     <div class="keyrow">
-      <span><i style="background:var(--accent)"></i>Most restrictive (19 states)</span>
+      <span><i style="background:var(--restrict)"></i>Most restrictive (19 states)</span>
       <span><i style="background:var(--tier-mid)"></i>In between (17)</span>
       <span><i style="background:var(--protect)"></i>Most protective (14)</span>
     </div>
@@ -77,7 +79,7 @@
     <p class="fig-sub">Ribbon thickness is measured from zero, so the ribbons are comparable to one another and
       to themselves over time.</p>
     <div class="keyrow">
-      <span><i style="background:var(--accent)"></i>Most restrictive</span>
+      <span><i style="background:var(--restrict)"></i>Most restrictive</span>
       <span><i style="background:var(--tier-mid)"></i>In between</span>
       <span><i style="background:var(--protect)"></i>Most protective</span>
     </div>
@@ -97,8 +99,7 @@
   <h2 style="font-size:clamp(24px,3.2vw,32px)">Sketch 22, the reproductive health chain</h2>
   <p>The third unimplemented sketch already exists as a working view in Claire&rsquo;s Milestone 6 prototype,
     where it is paired with the policy map. It belongs in the process book as prior work rather than as a new
-    draft, and the aggregated table behind it is in the repository at
-    <span class="mono">data/source/chain_by_group.csv</span> if we decide to bring it onto the site.</p>
+    draft. It is not part of the final site.</p>
 </section>
 
 <footer><div class="narrow">CS 1710 &middot; Claire Gutermuth, Chloe Qiu, Lavinia Xu &middot;

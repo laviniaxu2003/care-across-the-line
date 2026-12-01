@@ -1,5 +1,8 @@
 /* VIEW B: each state's share of added population-weighted distance, May 2022 -> July 2026.
-   Top states individually, the rest as one explicitly aggregated "Other states" bar (last). */
+   Top states individually, the rest as one explicitly aggregated "Other states" bar (last).
+   Emphasis is --hl, Harvard Crimson: the three states this section is about are filled with it
+   and everything else is a neutral grey. The crimson marks what the sentence above the chart
+   names; it is not a policy category, and no other chart uses it for data. */
 window.CATL = window.CATL || {};
 window.CATL.burdenBars = function(rows, all, head, sel){
 "use strict";
@@ -106,7 +109,7 @@ function drawArea(W){
     if(!r.interior) return;
     var cx=r.x0+16, ty=r.top+22;
     svg.append("text").attr("x",cx).attr("y",ty).attr("font-size",13).attr("font-weight",600).attr("fill","var(--on-hl)").text(r.d.label);
-    svg.append("text").attr("x",cx).attr("y",ty+44).attr("font-family","var(--f-serif)").attr("font-size",44).attr("font-weight",600)
+    svg.append("text").attr("x",cx).attr("y",ty+44).attr("font-family","var(--f-display)").attr("font-size",46).attr("font-weight",900)
       .attr("fill","var(--on-hl)").text(pct(r.d.share_pct));
     svg.append("text").attr("x",cx).attr("y",ty+64).attr("font-size",12.5).attr("fill","var(--on-hl)").text("of the added distance");
   });
@@ -129,7 +132,7 @@ function drawArea(W){
     if(W-M.r-rx<210) rx=W-M.r-210;
     var ry=M.t+2, line=22;
     var halo=function(t){ return t.attr("paint-order","stroke").attr("stroke","var(--chart-bg)").attr("stroke-width",5).attr("stroke-linejoin","round"); };
-    halo(readout.append("text").attr("x",rx).attr("y",ry+12).attr("font-family","var(--f-serif)").attr("font-size",19).attr("font-weight",600)
+    halo(readout.append("text").attr("x",rx).attr("y",ry+12).attr("font-family","var(--f-display)").attr("font-size",20).attr("font-weight",800)
       .attr("fill","var(--ink)")).text(d.label);
     var items=[["w",ns.M(d.women_affected),"women aged 15–44 affected","width"],
                ["h",String(Math.round(d.avg_added_miles)),"average added miles","height"],
@@ -170,7 +173,7 @@ function drawArea(W){
     svg.append("path").attr("d","M"+bx0+","+(by+6)+"V"+by+"H"+bx1+"V"+(by+6)).attr("fill","none")
       .attr("stroke","var(--hl)").attr("stroke-width",1.5);
     svg.append("text").attr("x",(bx0+bx1)/2).attr("y",by-7).attr("text-anchor","middle").attr("font-size",13).attr("font-weight",600)
-      .attr("fill","var(--pol-1-text)").text(pct(top3)+" combined, TX + LA + TN");
+      .attr("fill","var(--hl)").text(pct(top3)+" combined, TX + LA + TN");
   }
 }
 
@@ -213,7 +216,7 @@ function drawBars(W){
     svg.append("text").attr("x",bx+16).attr("y",(y0+y1)/2+13).attr("font-size",11.5).attr("fill","var(--ink-2)")
       .text("TX + LA + TN");
   } else if(hi.length){
-    d3.select(root).append("p").attr("class","counts").html("<b style='color:var(--pol-1-text)'>Texas + Louisiana + Tennessee: "+pct(top3)+" combined</b>");
+    d3.select(root).append("p").attr("class","counts").html("<b style='color:var(--hl)'>Texas + Louisiana + Tennessee: "+pct(top3)+" combined</b>");
   }
 }
 
