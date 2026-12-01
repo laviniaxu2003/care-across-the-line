@@ -2,7 +2,7 @@
    Bands run from a home state (where women live) to the clinic state holding the nearest open clinic for some of its
    counties (county assignments added up by state, July 2026). Width is linear in women aged 15-44. Open ring = home
    state, solid disc with a cross = clinic state; both sit at state centres of the same schematic curves and mark no
-   real place. Colour: Lemon (--origin, home state) and Indigo (--dest, clinic state), with a deeper
+   real place. Colour: ochre (--origin) and Indigo (--dest), the site's burden and access poles, with a deeper
    Indigo (--path) for the bands. Selecting a state shows every connection into and out of it. The earlier
    animated trace along a connection was removed: nothing on this map moves except the fade between selections.
    Everything is modelled from county distances, not observed trips. */
@@ -167,7 +167,7 @@ function role(r){
   return "other";
 }
 /* Every state on the map is one of three things, and the legend says exactly this:
-   a home state (Lemon, women live here), a clinic state (Indigo, their nearest clinic is
+   a home state (ochre, women live here), a clinic state (Indigo, their nearest clinic is
    here), or neither. Roles are taken from the connections currently drawn, so the
    colours can never disagree with the arrows. */
 function roleOf(abbr,drawn){
@@ -188,7 +188,7 @@ var ROLEC={origin:"var(--origin)", dest:"var(--dest)", none:"var(--neutral)"};
 function fillFor(f,drawn){
   var r=byName[f.properties.name], k=roleOf(r.abbr,drawn);
   // inactive states stay visible as geography (a clear tint and a visible border), not nearly erased
-  var op=k==="origin"?(selected?0.95:0.85):
+  var op=k==="origin"?(selected?0.72:0.58):
          k==="dest"  ?(selected?0.66:0.52):0.3;
   return [ROLEC[k],op];
 }
@@ -202,9 +202,8 @@ function markers(drawn){
     var c=cen[a]; if(!c) return;
     var m=circG.append("g").attr("transform","translate("+c[0]+","+c[1]+")").attr("pointer-events","none");
     if(homes[a]){
-      // a Lemon disc with an Ink edge (and an Ink dot when alone): pale Lemon needs the edge to read on the map
-      m.append("circle").attr("r",clinics[a]?14:8.5).attr("fill","var(--origin)").attr("stroke","var(--ink)").attr("stroke-width",clinics[a]?2:2.2);
-      if(!clinics[a]) m.append("circle").attr("r",2.6).attr("fill","var(--ink)");
+      m.append("circle").attr("r",clinics[a]?13:8).attr("fill",clinics[a]?"none":"var(--chart-bg)").attr("stroke","var(--origin)").attr("stroke-width",3);
+      if(!clinics[a]) m.append("circle").attr("r",2.6).attr("fill","var(--origin)");
     }
     if(clinics[a]){
       m.append("circle").attr("r",9).attr("fill","var(--dest)").attr("stroke","var(--chart-bg)").attr("stroke-width",2);
@@ -269,7 +268,7 @@ function chips(){
 /* Two words, used everywhere (map, legend, tooltips, panel): a HOME state is where women live; a CLINIC state is the state
    holding their nearest open clinic. Everything is modelled from county distances, never observed trips. The population is
    always women aged 15-44, the group the source tables report. */
-var HOME_GLYPH="<svg class='gl' viewBox='0 0 20 20' width='18' height='18' aria-hidden='true'><circle cx='10' cy='10' r='7.5' fill='var(--origin)' stroke='var(--ink)' stroke-width='1.8'/><circle cx='10' cy='10' r='2.2' fill='var(--ink)'/></svg>";
+var HOME_GLYPH="<svg class='gl' viewBox='0 0 20 20' width='18' height='18' aria-hidden='true'><circle cx='10' cy='10' r='6.5' fill='none' stroke='var(--origin)' stroke-width='3'/><circle cx='10' cy='10' r='2.3' fill='var(--origin)'/></svg>";
 var CLINIC_GLYPH="<svg class='gl' viewBox='0 0 20 20' width='18' height='18' aria-hidden='true'><circle cx='10' cy='10' r='8.5' fill='var(--dest)'/><path d='M6,10H14M10,6V14' stroke='var(--chart-bg)' stroke-width='2.2' stroke-linecap='round'/></svg>";
 /* A list of connections, one row each: state, county count, women aged 15-44, and a thin bar on the same scale as the
    band widths. Hovering or focusing a row previews its band on the map; clicking selects that state. Past LIST_MAX the
