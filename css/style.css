@@ -114,7 +114,7 @@
   --measure:none;                          /* prose runs the full content width, same as the figures */
   --content:1140px;
   --nav-h:58px;
-  --rail-w:176px;                          /* narrow rail: the story column gets the width back */
+  --rail-w:244px;                          /* just wide enough for the longest chapter name on either page, on one line */
   --radius:3px;
   /* legacy names still read by a few panels */
   --label:11px; --meta:var(--fs-sm); --caption:var(--fs-sm); --body:var(--fs-body);
@@ -769,3 +769,4 @@ body.methods table.src th,body.methods table.dt th{font-size:10px}
 body.methods section{padding-block:var(--s-5) var(--s-3)}
 body.methods footer{font-size:12.5px}
 @media (max-width:620px){ body.methods .wrap{padding-inline:var(--s-4)} }
+@media (min-width:1120px){ .railnav li a{white-space:nowrap} .railnav .foot a{white-space:normal} }
