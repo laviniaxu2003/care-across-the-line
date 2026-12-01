@@ -10,7 +10,7 @@ var ns=window.CATL;
 var root=document.querySelector(sel);
 var top3=head.burden.top3_share_pct;
 var pct=function(v){ return v.toFixed(1)+"%"; };
-var picked=null;   // the state kept by a click (or Enter/Space); pointing at another only previews it
+var picked=null;   // the state chosen by a click (or tap, Enter, Space); null means Texas, the default
 
 /* the selected county's state: its own bar, or the "Other" bar when it is folded in there */
 function mine(d){
@@ -75,10 +75,8 @@ function drawArea(W){
     .call(outline)
     .attr("tabindex",0).attr("role","button").attr("aria-pressed","false")
     .attr("aria-label",function(r){ var d=r.d; return d.label+": "+pct(d.share_pct)+" of the burden, "+ns.M(d.women_affected)+" women affected, "+Math.round(d.avg_added_miles)+" average added miles"; })
-    .on("pointerover",function(e,r){ activate(r); })
-    .on("pointerleave",function(e){ if(e.pointerType==="mouse") activate(current()); })   // back to the kept state, or Texas
-    .on("focus",function(e,r){ activate(r); })
-    .on("blur",function(){ activate(current()); })
+    // the readout and the axis brackets change only when a state is picked (click, tap, Enter or Space);
+    // pointing at a bar shows the usual tooltip and nothing else
     .on("click",function(e,r){ pick(r); })
     .on("keydown",function(e,r){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(r); } })
     .on("mousemove",function(e,r){ var d=r.d;
@@ -127,7 +125,7 @@ function drawArea(W){
   function pick(r){
     picked=(picked===r.d.state_abbr)?null:r.d.state_abbr;
     g.attr("aria-pressed",function(z){ return z.d.state_abbr===picked?"true":"false"; });
-    activate(r);
+    activate(current());
   }
   function activate(r){
     meas.selectAll("*").remove(); readout.selectAll("*").remove(); keptG.selectAll("*").remove();
