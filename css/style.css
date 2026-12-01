@@ -633,19 +633,7 @@ ul.lines3 li > svg,ul.lines3 li > .g-gap{justify-self:start;width:64px;min-width
 ul.lines3 b{color:var(--ink);font-weight:600}
 .caveat{font-size:var(--fs-md);color:var(--ink-2);max-width:none;margin:0}
 section.wash h2,section.wash p,section.wash li{max-width:none}
-.closing p{max-width:none}
 section#planning{padding-bottom:var(--s-7)}
-.closing{--band:var(--hms-indigo);--chart-bg:var(--band);position:relative;background:var(--band);box-shadow:0 0 0 100vmax var(--band);
-  clip-path:inset(0 -100vmax -1px -100vmax);padding-block:var(--s-7) var(--s-7);color:var(--hms-parchment)}
-.closing p{font-family:var(--f-display);font-size:clamp(23px,3.2vw,38px);font-weight:700;line-height:1.2;letter-spacing:-.02em;max-width:28em;margin:0;color:var(--hms-parchment)}
-.closing em{font-style:italic;color:var(--hms-lemon)}
-.closing-road{display:block;position:relative;height:16px;margin-top:var(--s-5)}
-.closing-road::before{content:"";position:absolute;inset:0 18px 0 0;
-  border-block:1.5px solid color-mix(in srgb,var(--hms-parchment) 38%,transparent);
-  background:linear-gradient(90deg,var(--hms-lemon) 0 16px,transparent 16px 30px) center/30px 2px repeat-x;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 55%);mask-image:linear-gradient(90deg,transparent 0,#000 55%)}
-.closing-road::after{content:"";position:absolute;right:0;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;
-  border:2px solid var(--hms-lemon);background:var(--hms-indigo)}
 footer{margin-top:0}
 @media (max-width:620px){ .tr{align-items:flex-start;flex-direction:column;gap:var(--s-2)} ul.lines3 li{grid-template-columns:64px 1fr;gap:var(--s-3)} }
 
@@ -770,3 +758,5 @@ body.methods section{padding-block:var(--s-5) var(--s-3)}
 body.methods footer{font-size:12.5px}
 @media (max-width:620px){ body.methods .wrap{padding-inline:var(--s-4)} }
 @media (min-width:1120px){ .railnav li a{white-space:nowrap} .railnav .foot a{white-space:normal} }
+
+.hero .lede em{font-style:italic;font-weight:800;color:var(--hms-lemon)}
