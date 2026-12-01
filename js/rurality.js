@@ -11,7 +11,7 @@ var root=document.querySelector(sel);
 var TYPES=["Metro","Nonmetro"];
 var R12="Ranks 1-2 (most restrictive)", R67="Ranks 6-7 (most protective)";
 // the data's own group labels, spelled out (the exact definitions are unchanged: ranks 1-2 and 6-7)
-var NAME={}; NAME[R12]="Most and Very Restrictive states"; NAME[R67]="Very and Most Protective states";
+var NAME={}; NAME[R12]="Very and Most Restrictive states"; NAME[R67]="Very and Most Protective states";
 var SHORT={}; SHORT[R12]="restrictive"; SHORT[R67]="protective";
 function get(t,g){ return rows.filter(function(d){return d.county_type===t&&d.policy_group===g;})[0]; }
 // percentage-point gap, restrictive minus protective, from the unrounded shares
