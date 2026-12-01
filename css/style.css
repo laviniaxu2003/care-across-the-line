@@ -23,7 +23,7 @@
                                      carries no policy meaning. Every other chart keeps hue for data.
      greater access        --pol-7   Indigo
      intermediate ranks    --pol-2..6
-     home state / clinic state / connection   --origin (ochre) / --dest (Indigo) / --path (deeper Indigo)
+     home state / clinic state / connection   --origin (Lemon) / --dest (Indigo) / --path (deeper Indigo)
      Deliberately not red vs blue, which read as party colours. Hue never carries meaning alone:
      every chart pairs it with a legend, a direct label, position, or a data table.
    --------------------------------------------------------------------------- */
@@ -69,7 +69,7 @@
   --pol-7:#293352; --pol-7-text:#293352;      /* HMS Indigo */
   /* State map: the site's own burden and access poles. Home state (where women live) is ochre, clinic
      state (where their nearest open clinic is) is Indigo, and the band between them is a deeper Indigo. */
-  --origin:var(--pol-1);
+  --origin:var(--hms-lemon);   /* Lemon: home state. Marks and glyphs carry an Ink outline, since Lemon is pale on the page */
   --dest:var(--pol-7);
   --conn:#161D38;
   --path:var(--conn);
