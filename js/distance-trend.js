@@ -16,9 +16,9 @@ var DOBBS=new Date(2022,5,24);
 var show={1:true,7:true,2:false,3:false,4:false,5:false,6:false};
 var range="full", cursor=null;
 var cty=null;   // the selected county's own line, once its monthly values have arrived: {name, vals}
-var COLOR=function(r){ return "var(--pol-"+r+")"; };          // one colour per policy group, ochre -> grey -> Indigo; never red/blue
-// Series colour is tuned for a 3px stroke; the -text steps are darkened so the
-// direct labels clear 4.5:1 as type. Never red/blue: those read as party colours.
+var COLOR=function(r){ return "var(--pol-"+r+")"; };          // one color per policy group, ochre -> gray -> Indigo; never red/blue
+// Series color is tuned for a 3px stroke; the -text steps are darkened so the
+// direct labels clear 4.5:1 as type. Never red/blue: those read as party colors.
 var TEXTCOLOR=function(r){ return r===1||r===7?"var(--pol-"+r+"-text)":"var(--pol-"+r+")"; };
 var KEY=["2022-05","2022-07","2023-01",TIERS[0].values[TIERS[0].values.length-1].ym];   // the last is the latest month in the data
 function cval(ym){ var t=cty&&cty.vals.filter(function(d){return d.ym===ym;})[0]; return t?t.v:null; }
@@ -117,7 +117,7 @@ function draw(){
 
   var line=d3.line().x(function(d){return x(d.date);}).y(function(d){return y(d.v);});
   var vis=TIERS.filter(function(t){return show[t.rank];}).sort(function(a,b){
-    return (a.rank===1||a.rank===7)-(b.rank===1||b.rank===7); });   // emphasised lines on top
+    return (a.rank===1||a.rank===7)-(b.rank===1||b.rank===7); });   // emphasized lines on top
   var lg=svg.append("g").attr("clip-path",CLIP);
   var tpaths=lg.selectAll("path").data(vis).join("path").attr("fill","none")
     .attr("stroke",function(t){return COLOR(t.rank);})
@@ -180,7 +180,7 @@ function draw(){
     if(!cursor){ rule.attr("opacity",0); dots.selectAll("*").remove(); return; }
     var ym=d3.timeFormat("%Y-%m")(cursor);
     rule.attr("x1",x(cursor)).attr("x2",x(cursor)).attr("opacity",.38);
-    // series colour keeps the dot tied to its line; the surface ring stops it reading
+    // series color keeps the dot tied to its line; the surface ring stops it reading
     // as a data point of its own where lines run close together
     dots.selectAll("circle").data(vis).join("circle").attr("r",3).attr("cx",x(cursor))
       .attr("cy",function(t){return y(val(t.rank,ym));}).attr("fill",function(t){return COLOR(t.rank);})

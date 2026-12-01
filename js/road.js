@@ -68,7 +68,7 @@ function makeRoad(g,d,o){
     .attr("stroke-width",STROKE).attr("stroke-linecap","round").attr("opacity",.55);
   r.surface=g.append("path").attr("d",d).attr("fill","none").attr("stroke",o.color)
     .attr("stroke-width",STROKE).attr("stroke-linecap","round");
-  r.centre=g.append("path").attr("d",d).attr("fill","none").attr("stroke",o.dash)
+  r.center=g.append("path").attr("d",d).attr("fill","none").attr("stroke",o.dash)
     .attr("stroke-width",2).attr("stroke-linecap","butt").attr("opacity",.9);
   r.path=r.surface.node();
   r.total=GEO?r.path.getTotalLength():0;
@@ -80,8 +80,8 @@ function addMarkers(g,r,o){
   g.append("circle").attr("cx",p0.x).attr("cy",p0.y).attr("r",5.5)
     .attr("fill","var(--chart-bg)").attr("stroke","var(--ink)").attr("stroke-width",2);
   r.pin=g.append("g");
-  // Violet, the access colour: the same token the catchment map rings its destination
-  // with. The accent stays reserved for an emphasised subset and site chrome.
+  // Violet, the access color: the same token the catchment map rings its destination
+  // with. The accent stays reserved for an emphasized subset and site chrome.
   r.pin.append("circle").attr("r",7).attr("fill","var(--pol-7)")
     .attr("stroke","var(--chart-bg)").attr("stroke-width",2.5);
   r.car=g.append("g").attr("aria-hidden","true");
@@ -147,7 +147,7 @@ function draw(){
       // bands touch along their whole length (a plain downward shift would overlap on the steep climbs)
       dC="M"+roadA.pts.map(function(q){ return (q.x+q.nx*STROKE).toFixed(2)+","+(q.y+q.ny*STROKE).toFixed(2); }).join("L");
     } else gC.attr("transform","translate(0,"+STROKE+")");
-    // the county road is --ink, so its centre dashes and car take the surface colour:
+    // the county road is --ink, so its center dashes and car take the surface color:
     // --ink is dark in light mode and light in dark mode, --surface-1 the reverse
     roadC=makeRoad(gC,dC,{color:"var(--ink)",dash:"var(--chart-bg)"});
     var q0=addMarkers(gC,roadC,{x0:m.l,y0:m.t+h*0.82+STROKE,carFill:"var(--chart-bg)",carStroke:"var(--ink)"});
@@ -175,8 +175,8 @@ function sample(r){
   return a;
 }
 
-// dashes only along the stretch already travelled, then one gap longer than the path
-function centreDash(len,total){
+// dashes only along the stretch already traveled, then one gap longer than the path
+function centerDash(len,total){
   var a=[],used=0,on=11,off=13;
   while(used<len-1){ var dOn=Math.min(on,len-used); a.push(dOn); used+=dOn;
     if(used>=len) break; var dOff=Math.min(off,len-used); a.push(dOff); used+=dOff; }
@@ -187,13 +187,13 @@ function hideRoad(r){ r.pin.attr("opacity",0); r.car.attr("opacity",0); }
 // draws one road to mi; returns where its pin is (and the road's normal there) for the labels
 function paintRoad(r,mi){
   if(mi==null||!GEO){
-    if(!GEO&&mi!=null){ r.surface.attr("stroke-dasharray",null); r.centre.attr("stroke-dasharray","11 13"); }
-    else { r.surface.attr("stroke-dasharray","0 "+(r.total+40)); r.centre.attr("stroke-dasharray","0 "+(r.total+40)); }
+    if(!GEO&&mi!=null){ r.surface.attr("stroke-dasharray",null); r.center.attr("stroke-dasharray","11 13"); }
+    else { r.surface.attr("stroke-dasharray","0 "+(r.total+40)); r.center.attr("stroke-dasharray","0 "+(r.total+40)); }
     hideRoad(r); return null;
   }
   var pathEl=r.path, L=r.total*Math.min(1,mi/SC);
   r.surface.attr("stroke-dasharray",L+" "+(r.total+40));
-  r.centre.attr("stroke-dasharray",centreDash(L,r.total));
+  r.center.attr("stroke-dasharray",centerDash(L,r.total));
   var pe=pathEl.getPointAtLength(L);
   r.pin.attr("transform","translate("+pe.x+","+pe.y+")");
   var pb=pathEl.getPointAtLength(Math.max(0,L-4)), pf=pathEl.getPointAtLength(Math.min(r.total,L+4));

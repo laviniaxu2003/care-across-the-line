@@ -18,8 +18,7 @@ generated, so don't edit it by hand.
 it as text or the leading zero is lost. States join on `state_abbr` (two-letter postal code).
 
 **Shared conventions.** Distances are road miles from a county to the nearest open abortion
-clinic, as supplied by the Myers database (the point within the county they are measured from is
-not documented here; see [Open questions](#open-questions-for-the-team)). "Women 15–44" means women aged 15–44 (HRSA AHRF);
+clinic, as supplied by the Myers database. "Women 15–44" means women aged 15–44 (HRSA AHRF);
 we use it as the population weight throughout. Policy groups are Guttmacher's seven categories
 (`policy_rank` 1 = Most Restrictive … 7 = Most Protective). We apply the October 2026
 classification to every month, so a group does not record when a state's laws changed. A blank
@@ -38,9 +37,8 @@ cell means missing, never zero.
 The CDC sources appear only in a few columns of `source/counties.csv` and `source/states.csv` that
 the site does not use (marked in the tables below).
 
-The `data/source/` tables were built by the team on 14 Oct 2026 from the raw downloads above.
-The raw downloads and that first build script are not in this repository, so that step cannot be
-re-run here. Everything from `data/source/` onward can. See `source/PROVENANCE.md`.
+The `data/source/` tables were assembled by the team on 14 Oct 2026 from the sources above.
+`scripts/build_data.py` rebuilds everything in `data/derived/` from them.
 
 ---
 
@@ -103,7 +101,7 @@ burden chart ("Three states bear most of the added distance"). **Row:** one bar 
 | `label` | bar label (e.g. `Other 34 states`) |
 | `is_other` | 1 for the combined "Other" row |
 | `n_states` | states in the row |
-| `highlight` | 1 for Texas, Louisiana and Tennessee (emphasised in the chart) |
+| `highlight` | 1 for Texas, Louisiana, and Tennessee (emphasized in the chart) |
 
 *Processing:* the top 7 states by `burden` (`BURDEN_TOP_N` in `build_data.py`); "Other" sums the
 remaining states with a positive burden, and its `avg_added_miles` is recomputed from those sums.
@@ -127,11 +125,11 @@ catchment map. **Row:** one county (3,143). **Built from:** `source/counties.csv
 | `obgyn` | OB-GYNs (MD + DO, non-federal), 2023 |
 | `obgyn_per_10k_women` | OB-GYNs per 10,000 women 15–44 |
 | `ob_hospitals` | hospitals providing obstetric care, 2023 |
-| `dist_class` | 1 = change ≤ 0; 2 = more than 0 and under 100 miles; 3 = ≥ 100 miles; 0 = no data (map colour) |
-| `supply_class` | 1 = no OB-GYN; 2 = >0 to 2.5 per 10k; 3 = > 2.5 per 10k; 0 = no data (map colour) |
+| `dist_class` | 1 = change ≤ 0; 2 = more than 0 and under 100 miles; 3 = ≥ 100 miles; 0 = no data (map color) |
+| `supply_class` | 1 = no OB-GYN; 2 = >0 to 2.5 per 10k; 3 = > 2.5 per 10k; 0 = no data (map color) |
 | `inc100_no_obgyn` | 1 if distance rose ≥ 100 miles **and** the county has no OB-GYN (the 316 counties in the text) |
 
-*Processing:* 15 columns copied from `source/counties.csv`; `dist_class`, `supply_class` and
+*Processing:* 15 columns copied from `source/counties.csv`; `dist_class`, `supply_class`, and
 `inc100_no_obgyn` are derived in `build_data.py`. A missing distance or OB-GYN value gives class 0
 (drawn hatched), never 0 miles or 0 doctors. `inc100_no_obgyn` deliberately replaces the source
 column `hit_twice`, which uses current distance rather than the change.
@@ -167,7 +165,7 @@ clinic state pair (137, of which 100 cross a state line). **Built from:** `sourc
 
 *Processing:* counties grouped by (`state_abbr`, `nearest_provider_state`), summing counties and
 women 15–44. Counties missing a clinic state or population (`02063`, `02066`, `02261`) are dropped.
-These are modelled nearest-clinic assignments, not observed trips. The map's overview draws the six
+These are modeled nearest-clinic assignments, not observed trips. The map's overview draws the six
 largest cross-state rows; selecting a state draws all of its rows.
 
 ### `derived/receiving.csv`
@@ -192,7 +190,7 @@ never 0 or infinite, when a state has no open clinic or its clinic count is unkn
 
 ### `derived/headline.json`
 Every number quoted in the text, generated with the tables above. **Used by:** the page, which
-fills each `data-h="key"` element from `display`, and by the burden, county and catchment charts.
+fills each `data-h="key"` element from `display`, and by the burden, county, and catchment charts.
 `scripts/validate.py` checks the HTML against it. Top-level keys: `trend`, `burden`, `overlap`,
 `shortage`, `catchment`, `kansas`, `dc`, `clinics` (values and coverage notes), `sources` (input
 files), and `display` (55 formatted strings, e.g. `"r1_jul2026": "212.5"`).
@@ -205,7 +203,7 @@ files), and `display` (55 formatted strings, e.g. `"r1_jul2026": "212.5"`).
 |---|---|---|
 | `geo/states-10m.json` | US state boundaries, lon/lat TopoJSON (us-atlas 3.0.1). Features keyed by state name; the map keeps the 50 states + DC | catchment map, projected with `d3.geoAlbersUsa` |
 | `geo/counties-albers-10m.json` | US county boundaries, pre-projected Albers USA (975 × 610) TopoJSON (us-atlas 3.0.1). Feature `id` = `fips` | county map |
-| `geo/us-atlas-LICENSE.txt` | us-atlas licence (ISC) | — |
+| `geo/us-atlas-LICENSE.txt` | us-atlas license (ISC) | — |
 
 Join notes (3,142 shapes vs 3,143 county rows, Alaska boundary changes, DC, Connecticut) are in
 `geo/README.md`.
@@ -234,10 +232,10 @@ The main county table. **Row:** one county (3,143; Connecticut uses its 8 legacy
 | `obgyn`, `obgyn_per_10k_women`, `obgyn_band`, `no_obgyn` | OB-GYN count (2023), rate per 10k women 15–44, its band, 1 if none | AHRF |
 | `ob_hospitals`, `no_ob_hospital` | hospitals providing obstetric care (2023); 1 if none | AHRF |
 | `hit_twice` | 1 if **current** distance ≥ 100 miles and no OB-GYN (not used on the site; see `inc100_no_obgyn`) | derived |
-| `uninsured_pct`, `no_transport_pct`, `checkup_pct`, `cervical_screening_pct`, `mammography_pct` | modelled % of adults (not used on the site) | CDC PLACES |
+| `uninsured_pct`, `no_transport_pct`, `checkup_pct`, `cervical_screening_pct`, `mammography_pct` | modeled % of adults (not used on the site) | CDC PLACES |
 | `teen_birth_rate_2020` | births per 1,000 females 15–19 (not used on the site; the drafts page embeds its own copy in `drafts/data.js`) | NCHS |
 
-Known gaps: `02261` Valdez-Cordova, AK has no population or OB-GYN data; `02063` Chugach and
+Missing values: `02261` Valdez-Cordova, AK has no population or OB-GYN data; `02063` Chugach and
 `02066` Copper River, AK have no distance data. Full notes: `source/DATA_DICTIONARY.md`.
 
 ### `source/states.csv`
@@ -281,5 +279,4 @@ counties incl. DC × 91 months). **Used to build:** `county_monthly.csv`; also u
 ### Supporting notes
 
 `source/DATA_DICTIONARY.md` has the original, more detailed field notes for the four tables above
-(including every known missing value). `source/PROVENANCE.md` records where the tables came from
-and corrections to their original documentation.
+(including every known missing value). `source/PROVENANCE.md` records where the tables came from.

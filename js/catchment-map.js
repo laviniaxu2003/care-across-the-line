@@ -1,11 +1,11 @@
 /* VIEW D: the state map and its panel.
    Bands run from a home state (where women live) to the clinic state holding the nearest open clinic for some of its
    counties (county assignments added up by state, July 2026). Width is linear in women aged 15-44. Open ring = home
-   state, solid disc with a cross = clinic state; both sit at state centres of the same schematic curves and mark no
-   real place. Colour: ochre (--origin) and Indigo (--dest), the site's burden and access poles, with a deeper
+   state, solid disc with a cross = clinic state; both sit at state centers of the same schematic curves and mark no
+   real place. Color: ochre (--origin) and Indigo (--dest), the site's burden and access poles, with a deeper
    Indigo (--path) for the bands. Selecting a state shows every connection into and out of it. The earlier
    animated trace along a connection was removed: nothing on this map moves except the fade between selections.
-   Everything is modelled from county distances, not observed trips. */
+   Everything is modeled from county distances, not observed trips. */
 window.CATL = window.CATL || {};
 window.CATL.catchmentMap = function(D, sel){
 "use strict";
@@ -59,7 +59,7 @@ var shapes=g.append("g").selectAll("path").data(states.features).join("path")
 var linkG=g.append("g");
 var circG=g.append("g");
 var labG=g.append("g");
-// DC is too small to click on the map: a labelled marker stands in for it
+// DC is too small to click on the map: a labeled marker stands in for it
 var dcc=cen.DC;
 var dcG=g.append("g").style("cursor","pointer");
 if(dcc){
@@ -137,7 +137,7 @@ function drawLinks(){
   sel.exit().transition().duration(FADE).style("opacity",0).remove();
   var en=sel.enter().append("g").attr("class","lk").style("opacity",0);
   en.append("path").attr("class","ln").attr("fill","none").attr("stroke-linecap","round");
-  en.append("path").attr("class","cl");   // dashed centre line on the wide bands: the same road language as the hero and Visualization 1
+  en.append("path").attr("class","cl");   // dashed center line on the wide bands: the same road language as the hero and Visualization 1
   en.append("path").attr("class","hd");
   var all=en.merge(sel);
   all.select(".ln").attr("d",function(d){return d.line;})
@@ -153,7 +153,7 @@ function drawLinks(){
   all.on("mousemove",function(e,d){
       ns.tip(e,"<div class='t'>"+d.origin_state+" → "+d.dest_state+"</div>"+ns.fmt(d.women_15_44)+
         " women aged 15–44 live in "+d.origin_state+" ("+d.counties+" "+(d.counties===1?"county":"counties")+
-        ") and their nearest open clinic is in "+d.dest_state+"<br><span class='k'>modelled from distance, not observed trips</span>");
+        ") and their nearest open clinic is in "+d.dest_state+"<br><span class='k'>modeled from distance, not observed trips</span>");
     }).on("mouseleave",ns.hideTip)
     .on("click",function(e,d){ e.stopPropagation(); if(selected!==d.origin_abbr) select(d.origin_abbr); });
   all.order();
@@ -169,7 +169,7 @@ function role(r){
 /* Every state on the map is one of three things, and the legend says exactly this:
    a home state (ochre, women live here), a clinic state (Indigo, their nearest clinic is
    here), or neither. Roles are taken from the connections currently drawn, so the
-   colours can never disagree with the arrows. */
+   colors can never disagree with the arrows. */
 function roleOf(abbr,drawn){
   if(selected){
     var sends=cross.some(function(x){return x.origin_abbr===selected;}), gets=cross.some(function(x){return x.dest_abbr===selected;});
@@ -194,7 +194,7 @@ function fillFor(f,drawn){
 }
 /* Endpoint symbols, so direction reads without the legend: an open ring with a dot is a home state (women live here);
    a solid disc with a cross is a clinic state (the nearest open clinic is here). A state that is both gets the disc inside the ring.
-   They sit at the state centres of the same schematic lines, not at any real place. */
+   They sit at the state centers of the same schematic lines, not at any real place. */
 function markers(drawn){
   var homes={}, clinics={};
   drawn.forEach(function(d){ if(bandOpacity(d)<=0.3) return; homes[d.origin_abbr]=1; clinics[d.dest_abbr]=1; });
@@ -266,7 +266,7 @@ function chips(){
 
 /* ---------------- the panel ---------------- */
 /* Two words, used everywhere (map, legend, tooltips, panel): a HOME state is where women live; a CLINIC state is the state
-   holding their nearest open clinic. Everything is modelled from county distances, never observed trips. The population is
+   holding their nearest open clinic. Everything is modeled from county distances, never observed trips. The population is
    always women aged 15-44, the group the source tables report. */
 var HOME_GLYPH="<svg class='gl' viewBox='0 0 20 20' width='18' height='18' aria-hidden='true'><circle cx='10' cy='10' r='6.5' fill='none' stroke='var(--origin)' stroke-width='3'/><circle cx='10' cy='10' r='2.3' fill='var(--origin)'/></svg>";
 var CLINIC_GLYPH="<svg class='gl' viewBox='0 0 20 20' width='18' height='18' aria-hidden='true'><circle cx='10' cy='10' r='8.5' fill='var(--dest)'/><path d='M6,10H14M10,6V14' stroke='var(--chart-bg)' stroke-width='2.2' stroke-linecap='round'/></svg>";

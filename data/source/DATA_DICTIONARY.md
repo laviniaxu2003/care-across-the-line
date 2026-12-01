@@ -44,8 +44,8 @@ Coverage is 100% except: `no_transport_pct` 73%, `uninsured_pct` / `checkup_pct`
 (PLACES does not model every county), and four of the five PLACES columns (all but
 `cervical_screening_pct`) are null for Connecticut's 8 counties — see the note at the bottom.
 Other nulls (checked 18 Oct 2026):
-- `02261` Valdez-Cordova (AK): `women_15_44`, `obgyn` and the derived supply columns,
-  `rural_urban_code`/`metro`, `births_annual`, `cervical_screening_pct`, `mammography_pct`.
+- `02261` Valdez-Cordova (AK): `women_15_44`, `obgyn`, the derived supply columns,
+  `rural_urban_code`/`metro`, `births_annual`, `cervical_screening_pct`, and `mammography_pct`.
 - `02063` Chugach and `02066` Copper River (AK): all distance columns (they are not in the
   monthly panel) and `teen_birth_rate_2020`.
 - CT's 8 counties: `rural_urban_code`/`metro`, `births_annual`.
@@ -65,20 +65,19 @@ The May 2022 and Jul 2026 values match `counties.csv` exactly.
 ## access_trend_by_tier.csv — 637 rows, already aggregated
 `policy_rank` `policy_tier` `ym` `post_dobbs` `median_drive_miles`
 `mean_drive_miles_weighted` `pct_counties_over_100mi` `n_counties`.
-The weighted mean matches a recomputation from the monthly panel to within 0.06 mi.
-Medians differ by up to 1.9 mi and `n_counties` by 1, because `02261`
-(no `women_15_44`) is included here.
+`n_counties` counts the group's counties with distance data, including `02261`
+(which has distance data but no `women_15_44`).
 
 ## Four things to know
 
 1. **Policy is a state variable.** Every Texas county shares `policy_tier`. Counties
-   differ on distance, capacity and PLACES — not on policy.
+   differ on distance, capacity, and PLACES — not on policy.
 2. **Weight by `women_15_44`.** A plain mean over counties gives Loving County, TX
    (pop. 64) the same say as Los Angeles.
 3. **`rural_urban_code` confounds nearly everything.** Restrictive states are more
    rural, and rural counties had fewer OB-GYNs long before Dobbs. Compare within metro
    and nonmetro counties (as the site's rurality chart does) before claiming a policy effect.
-4. **PLACES values are modelled estimates**, not counts. Fine for ranking and mapping,
+4. **PLACES values are modeled estimates**, not counts. Fine for ranking and mapping,
    not for quoting a precise local number.
 
 **Connecticut.** AHRF carries CT twice: the legacy counties (`09001`–`09015`) hold the

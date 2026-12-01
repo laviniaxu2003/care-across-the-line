@@ -39,7 +39,7 @@ msvg.append("path").datum(stateMesh).attr("d",path).attr("fill","none").attr("st
   .attr("stroke-width",.9).attr("pointer-events","none");
 var mapMark=msvg.append("g").attr("pointer-events","none");
 function rowOf(f){ return byFips[String(f.id)]; }
-/* The default map is the whole bivariate surface: every county in the colour of its combination,
+/* The default map is the whole bivariate surface: every county in the color of its combination,
    which the matrix beside it reads as a legend. Picking a cell is the only thing that dims the
    rest, so one control - the matrix - governs emphasis. */
 function mapFill(){
@@ -87,7 +87,7 @@ function drawScatter(){
   y=d3.scaleSqrt().domain([0,80]).range([SH-SM.b,SM.t]);
   var svg=d3.select(scRoot).append("svg").attr("viewBox","0 0 "+SW+" "+SH).attr("role","img")
     .attr("aria-label","Scatterplot of county distance change against OB-GYN supply").attr("aria-describedby","csc-d");
-  svg.append("desc").attr("id","csc-d").text(head.overlap.scatter_eligible+" counties, coloured by the same nine combinations as the map. Of these, "+head.overlap.inc100_no_obgyn+" gained at least 100 miles and had no OB-GYN; picking that cell in the matrix isolates them.");
+  svg.append("desc").attr("id","csc-d").text(head.overlap.scatter_eligible+" counties, colored by the same nine combinations as the map. Of these, "+head.overlap.inc100_no_obgyn+" gained at least 100 miles and had no OB-GYN; picking that cell in the matrix isolates them.");
   svg.append("g").attr("transform","translate(0,"+(SH-SM.b)+")")
     .call(d3.axisBottom(x).tickValues(narrow?[-200,0,200,400,600,800]:[-200,-100,0,100,200,300,400,500,600,700,800]).tickSizeOuter(0))
     .call(function(a){ a.selectAll("text").attr("font-size",11).attr("fill","var(--ink-2)"); a.selectAll("line,path").attr("stroke","var(--rule)"); });
@@ -128,7 +128,7 @@ function scatterDots(){
   dots.selectAll("circle").data(vis,function(d){return d.fips;}).join("circle")
     .attr("cx",function(d){return x(d.drive_miles_change);}).attr("cy",function(d){return y(d.obgyn_per_10k_women);})
     .attr("r",function(d){ return st.cell&&inCell(d)?3.4:2.8; })
-    // every dot wears its own cell's colour, so the plot, the map and the matrix read as one legend
+    // every dot wears its own cell's color, so the plot, the map and the matrix read as one legend
     .attr("fill",function(d){ return st.cell&&!inCell(d) ? "var(--dot)" : (color(d)||"var(--dot)"); })
     // counties with no OB-GYN all sit on the zero line; partial opacity lets overlapping dots build up so density shows
     .attr("fill-opacity",function(d){ var z=d.obgyn===0?.55:1;
@@ -194,7 +194,7 @@ function matrix(){
     [1,2,3].forEach(function(dc){
       var n=cellCount(dc,sc);
       var on=!!st.cell&&st.cell[0]===dc&&st.cell[1]===sc;
-      // the bivariate cells keep their light-mode colours in dark mode too, so the label ink is fixed:
+      // the bivariate cells keep their light-mode colors in dark mode too, so the label ink is fixed:
       // white on the three darkest cells, near-black elsewhere
       var dark=(dc===3&&sc===1)||(dc===2&&sc===1)||(dc===3&&sc===2);
       // d3 removes an attribute set to null, so coerce: a toggle button must always expose aria-pressed
@@ -223,7 +223,7 @@ function matrix(){
 function selNote(){
   var p=d3.select("#county-note"); if(p.empty()) return;
   var c=st.cell;
-  if(!c){ p.html("Every county is coloured by its combination. Click a cell to isolate one on the map and in the scatterplot."); return; }
+  if(!c){ p.html("Every county is colored by its combination. Click a cell to isolate one on the map and in the scatterplot."); return; }
   var n=cellCount(c[0],c[1]);
   var who=st.metro==="all"?"":(st.metro==="1"?" (metro counties only)":" (nonmetro counties only)");
   var s="<b>"+ns.fmt(n)+"</b> counties that "+DIST_SAYS[c[0]-1]+" and "+SUP_SAYS[c[1]-1]+" in 2023"+who+".";

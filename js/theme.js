@@ -1,7 +1,7 @@
 /* Light/dark switch. Loaded in <head> so a saved choice applies before first paint.
    With no saved choice the site follows the system setting (the CSS media query);
-   a click sets data-theme on <html>, which the CSS already honours, and remembers it.
-   Charts read colour from CSS variables, so nothing needs redrawing. */
+   a click sets data-theme on <html>, which the CSS already honors, and remembers it.
+   Charts read color from CSS variables, so nothing needs redrawing. */
 (function(){
 "use strict";
 var KEY="catl-theme", root=document.documentElement;

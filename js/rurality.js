@@ -1,7 +1,7 @@
 /* VIEW C2: share of counties with no OB-GYN (2023), restrictive (ranks 1-2) vs protective (ranks 6-7) states,
    within metro and nonmetro counties. Paired dots on a common 0-100% scale; denominators in the table.
    The segment between each pair is the finding: it is drawn as a small road with a measurement bracket and its
-   length in percentage points. The two brackets are on one scale and are labelled, so the similarity of the gaps
+   length in percentage points. The two brackets are on one scale and are labeled, so the similarity of the gaps
    reads from the numbers; no second copy of the metro gap is drawn on the nonmetro row. */
 window.CATL = window.CATL || {};
 window.CATL.rurality = function(rows, sel){
@@ -38,7 +38,7 @@ function draw(){
   TYPES.forEach(function(t,i){
     var yy=M.t+i*rowH+46, a=get(t,R67), b=get(t,R12), xa=x(a.pct_no_obgyn), xb=x(b.pct_no_obgyn);
     svg.append("text").attr("x",M.l-14).attr("y",yy+4).attr("text-anchor","end").attr("font-size",13).attr("fill","var(--ink)").text(t);
-    // the gap as a small road: a bar with a dashed centre line, and a measurement bracket over it
+    // the gap as a small road: a bar with a dashed center line, and a measurement bracket over it
     var gapTip=function(e){ ns.tip(e,"<div class='t'>"+t+" counties</div>"+pp(GAP[t])+" percentage points more likely to have no OB-GYN in "+
       SHORT[R12]+" states than in "+SHORT[R67]+" states<br><span class='k'>"+pp(b.pct_no_obgyn)+"% against "+pp(a.pct_no_obgyn)+"%</span>"); };
     var road=svg.append("g").on("mousemove",gapTip).on("mouseleave",ns.hideTip);

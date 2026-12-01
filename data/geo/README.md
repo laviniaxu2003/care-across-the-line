@@ -4,7 +4,7 @@
 |---|---|---|
 | `states-10m.json` | us-atlas 3.0.1 `states-10m.json` (unprojected, lon/lat); same file as before, moved from `data/` | catchment map (D), projected with `d3.geoAlbersUsa` |
 | `counties-albers-10m.json` | us-atlas 3.0.1 `counties-albers-10m.json` (Census 2017 cartographic boundaries, **pre-projected** to 975×610 with Albers USA); copied from the team's Milestone 6 dashboard (`node_modules/us-atlas`) | county map (C), drawn with `d3.geoPath()` and no projection |
-| `us-atlas-LICENSE.txt` | us-atlas licence (ISC) | |
+| `us-atlas-LICENSE.txt` | us-atlas license (ISC) | |
 
 ## Join checks (run by `scripts/build_data.py`, reported in `headline.json`)
 

@@ -2,29 +2,29 @@
    ---------------------------------------------------------------------------
    Three layers, kept apart on purpose:
 
-   1. BRAND PALETTE (--hms-*)  The official Harvard Medical School colours, defined once.
+   1. BRAND PALETTE (--hms-*)  The official Harvard Medical School colors, defined once.
    2. INTERFACE TOKENS         Semantic roles (page, text, rules, accent, controls) built from the
                                palette. Redefined for dark mode. Nothing below the token blocks
-                               hard-codes a colour.
+                               hard-codes a color.
    3. DATA TOKENS (--pol-*, --origin, --dest, --path, --conn, --b**)  What the charts encode.
                                Kept separate from the brand on purpose: the data stays neutral.
 
-   Interface colour roles
+   Interface color roles
      Parchment  page            Ink      text, headings
      Crimson    brand, active navigation, selected controls, editorial emphasis (--accent)
      Mortar     secondary text (darkened for contrast)      Shade  rules, gridlines
      Slate      secondary text in dark mode                 Creme  one contextual highlight panel
      Indigo / Blue Bonnet  keyboard focus ring only
 
-   Data colour semantics (unchanged in meaning, identical in both themes' hue family)
+   Data color semantics (unchanged in meaning, identical in both themes' hue family)
      greater burden        --pol-1   ochre
-     emphasis in view B    --hl      Harvard Crimson. The one place the brand colour enters a
+     emphasis in view B    --hl      Harvard Crimson. The one place the brand color enters a
                                      chart: it marks the three states the section is about, and
                                      carries no policy meaning. Every other chart keeps hue for data.
      greater access        --pol-7   Indigo
      intermediate ranks    --pol-2..6
      home state / clinic state / connection   --origin (ochre) / --dest (Indigo) / --path (deeper Indigo)
-     Deliberately not red vs blue, which read as party colours. Hue never carries meaning alone:
+     Deliberately not red vs blue, which read as party colors. Hue never carries meaning alone:
      every chart pairs it with a legend, a direct label, position, or a data table.
    --------------------------------------------------------------------------- */
 
@@ -60,9 +60,9 @@
 
 /* ---- 3. data tokens: light ---- */
 :root{
-  /* Policy groups: ochre -> salmon -> olive -> grey -> light indigo -> mid indigo -> Indigo.
+  /* Policy groups: ochre -> salmon -> olive -> gray -> light indigo -> mid indigo -> Indigo.
      The protective end is the HMS Indigo family (no purple anywhere). Poles sit on the
-     blue-yellow axis, which survives red-green colour blindness; adjacent groups stay at
+     blue-yellow axis, which survives red-green color blindness; adjacent groups stay at
      least dE76 14 apart under protan, deutan and tritan simulation. */
   --pol-1:#a36400; --pol-1-text:#a36400;
   --pol-2:#d46e56; --pol-3:#655b3a; --pol-4:#85848c; --pol-5:#6E7BAA; --pol-6:#46558A;
@@ -75,7 +75,7 @@
   --path:var(--conn);
   --on-hl:#ffffff;            /* text on the crimson emphasis fill: 7.7:1 */
   --hl:var(--hms-crimson);    /* emphasis in view B only (see the note above) */
-  --retained:#9aa0ab;         /* the states that are not emphasised: lightened so crimson carries */
+  --retained:#9aa0ab;         /* the states that are not emphasized: lightened so crimson carries */
   --neutral:#8d929b; --dot:#5b6170;
   --spot:var(--accent);
   --road-line:#f6f1dc;
@@ -93,7 +93,7 @@
      Archivo   grotesque sans. Running text and anything the reader reads in sentences.
      DM Mono   the label voice. Kickers, stage marks, control labels, chart text, table
                heads, the rail - anything that names a thing rather than says one.
-   The type scale and the vertical rhythm are the original ones; the colour tokens,
+   The type scale and the vertical rhythm are the original ones; the color tokens,
    plates and motifs above are the current design and are untouched. ------------- */
 :root{
   --f-display:"Fraunces",Georgia,"Times New Roman",serif;
@@ -126,7 +126,7 @@
   --ink:var(--hms-parchment); --ink-2:#D0D0CB; --ink-3:#A3ADB3;       /* Slate, lifted for text */
   --rule:#3A3C3D; --rule-strong:#585D60; --control:#7A8387;
   --rail-bg:color-mix(in srgb,var(--hms-mortar) 10%,var(--hms-ink));
-  --hl:#C4344A; --on-hl:#ffffff;   /* Crimson lifted so the emphasised bars read against Ink; white stays 5.3:1 */
+  --hl:#C4344A; --on-hl:#ffffff;   /* Crimson lifted so the emphasized bars read against Ink; white stays 5.3:1 */
   --accent:#E8697C; --on-accent:#1E1E1E;                              /* Crimson, lifted to stay visible on Ink */
   --accent-wash:#2F2B22;
   --focus:#7FA6D6;                                                    /* Blue Bonnet, lifted */
@@ -143,7 +143,7 @@
   --ink:var(--hms-parchment); --ink-2:#D0D0CB; --ink-3:#A3ADB3;
   --rule:#3A3C3D; --rule-strong:#585D60; --control:#7A8387;
   --rail-bg:color-mix(in srgb,var(--hms-mortar) 10%,var(--hms-ink));
-  --hl:#C4344A; --on-hl:#ffffff;   /* Crimson lifted so the emphasised bars read against Ink; white stays 5.3:1 */
+  --hl:#C4344A; --on-hl:#ffffff;   /* Crimson lifted so the emphasized bars read against Ink; white stays 5.3:1 */
   --accent:#E8697C; --on-accent:#1E1E1E;
   --accent-wash:#2F2B22;
   --focus:#7FA6D6;
@@ -201,7 +201,7 @@ p b,p strong{color:var(--ink);font-weight:600}
   letter-spacing:.2em;text-transform:uppercase}
 
 /* hero: the one dark surface at the top. An Indigo band (the road at dusk) with the title, a Lemon
-   dashed centre line leaving the word "Line", and the road running off the page. */
+   dashed center line leaving the word "Line", and the road running off the page. */
 .hero{--band:var(--hms-indigo);--chart-bg:var(--band);position:relative;background:var(--band);color:var(--hms-parchment);
   box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax -1px -100vmax);padding-block:var(--s-6) var(--s-6)}
 .hero .kicker{color:var(--hms-lemon);margin:0 0 var(--s-2)}
@@ -477,7 +477,7 @@ footer a{color:var(--ink-2)}
 section,header.hero{scroll-margin-top:var(--nav-h)}
 input,button,select,textarea{font-family:inherit}
 
-/* county search: a labelled tool, not a bare form */
+/* county search: a labeled tool, not a bare form */
 .finder{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3) var(--s-5);background:var(--accent-wash);
   border-radius:var(--radius);padding:var(--s-4) var(--s-5);margin:0 0 var(--s-5)}
 .finder-copy{flex:1 1 240px}
@@ -699,7 +699,7 @@ figure svg.gl{display:inline-block;width:18px;height:18px;flex:none;overflow:vis
   .railnav ol{padding-left:22px}
   .railnav a::after{left:-21px}
   .railnav .foot{padding-left:22px}
-  /* the weight is the same selected or not (colour, the marker and its ring say which chapter you are in), and
+  /* the weight is the same selected or not (color, the marker and its ring say which chapter you are in), and
      the name may wrap but wraps identically either way, so nothing below it shifts */
   .railnav a{font-size:13.5px;font-weight:500;white-space:normal;overflow:visible;text-overflow:clip}
   .railnav a[aria-current="true"]{font-weight:500;color:var(--ink)}

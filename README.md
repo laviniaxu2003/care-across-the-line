@@ -17,7 +17,7 @@ another state. Readers can search for their own county and follow it through the
 ## Run it locally
 
 **Requirements:** Python 3 (any recent version, used only as a local web server), a current
-Chrome, Firefox, Safari or Edge, and an internet connection (D3, TopoJSON and fonts load from CDNs).
+Chrome, Firefox, Safari, or Edge, and an internet connection (D3, TopoJSON, and fonts load from CDNs).
 There is nothing to install or compile for the website itself.
 
 ```bash
@@ -73,17 +73,17 @@ js/distance-trend.js    A2 distance to nearest clinic by policy group, 2019–20
 js/burden-bars.js       B  state shares of added population-weighted distance
 js/county-explorer.js   C  linked county map + scatterplot (from the Milestone 6 dashboard)
 js/rurality.js          C2 metro/nonmetro paired dots
-js/catchment-map.js     D  state map: home/clinic symbols, connection bands, state panel (modelled, not observed trips)
+js/catchment-map.js     D  state map: home/clinic symbols, connection bands, state panel (modeled, not observed trips)
 js/main.js              wiring
 js/section-nav.js       sticky section rail (scroll spy; links work without it)
 js/theme.js             light/dark mode switch
-data/README.md          what every data file contains, its source and fields  <- start here for data
+data/README.md          what every data file contains, its source, and its fields  <- start here for data
 data/source/            supplied processed inputs (unchanged; see PROVENANCE.md, DATA_DICTIONARY.md)
 data/derived/           generated chart tables + headline.json (do not edit by hand)
 data/geo/               state and county TopoJSON (see README.md there)
 scripts/build_data.py   build: trend, burden, county view, rurality, headline numbers
 scripts/build_flows.py  build: state flows and receiving-state catchments (original script, revised)
-scripts/validate.py     checks on inputs, outputs and the HTML
+scripts/validate.py     checks on inputs, outputs, and the HTML
 docs/data-audit.md      every headline: source, formula, dates, denominator, exclusions, status
 docs/pipeline.md        pipeline boundary, outputs, validation, geometry
 drafts/                 two unimplemented visualization sketches (self-contained page)
@@ -94,11 +94,11 @@ drafts/                 two unimplemented visualization sketches (self-contained
 Write `js/<name>.js` exporting `window.CATL.<name> = function(rows, ...)`. Add its file to the `SPECS`
 table in `js/data.js` (listing which columns are numeric), give the figure a `.status` element, and
 call it from `js/main.js` with `ns.run("#st-<name>", ["<dataset>"], draw)` so it gets loading and failure
-states. Use CSS variables for every colour so dark mode keeps working, and the shared
-`ns.tip(event, html)` / `ns.hideTip` for tooltips. The colour tokens carry meaning and should not be
+states. Use CSS variables for every color so dark mode keeps working, and the shared
+`ns.tip(event, html)` / `ns.hideTip` for tooltips. The color tokens carry meaning and should not be
 picked for looks: `--pol-1` ochre is burden, `--pol-7` Indigo is access, `--pol-2..6` are the five groups
-between them (salmon, olive, grey, light Indigo, mid Indigo), `--conn` (a deeper Indigo) is a cross-state connection, and `--accent` is reserved
-for site chrome and one emphasised subset per chart. Anything that animates must check
+between them (salmon, olive, gray, light Indigo, mid Indigo), `--conn` (a deeper Indigo) is a cross-state connection, and `--accent` is reserved
+for site chrome and one emphasized subset per chart. Anything that animates must check
 `prefers-reduced-motion` and offer the same information without motion. If the chart's numbers appear in the text, add them
 to `display` in `build_data.py` and mark the text with `data-h="<key>"`; `validate.py` will then check
 them. `js/rurality.js` is a compact worked example.

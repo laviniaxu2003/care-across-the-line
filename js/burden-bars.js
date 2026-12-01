@@ -1,7 +1,7 @@
 /* VIEW B: each state's share of added population-weighted distance, May 2022 -> July 2026.
    Top states individually, the rest as one explicitly aggregated "Other states" bar (last).
    Emphasis is --hl, Harvard Crimson: the three states this section is about are filled with it
-   and everything else is a neutral grey. The crimson marks what the sentence above the chart
+   and everything else is a neutral gray. The crimson marks what the sentence above the chart
    names; it is not a policy category, and no other chart uses it for data. */
 window.CATL = window.CATL || {};
 window.CATL.burdenBars = function(rows, all, head, sel){
@@ -42,7 +42,7 @@ function drawArea(W){
   var x=d3.scaleLinear().domain([0,totalW]).range([M.l,W-M.r]);
   var y=d3.scaleLinear().domain([0,maxH*1.12]).range([H-M.b,M.t]);
   var svg=d3.select(root).append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img")
-    .attr("aria-label","Added burden by state: width is women affected, height is average added miles, area is burden")
+    .attr("aria-label","Added burden by state: width is women affected, height is average added miles, and area is burden")
     .attr("aria-describedby","burden-d");
   svg.append("desc").attr("id","burden-d").text(rows.map(function(d){
     return d.label+" "+pct(d.share_pct)+", "+(d.women_affected/1e6).toFixed(2)+" million women affected, "+
@@ -89,7 +89,7 @@ function drawArea(W){
   var placed=[];
   geo.forEach(function(r){
     var d=r.d, ab=d.is_other?"Other":d.state_abbr, ps=pct(d.share_pct);
-    // the widest highlighted rectangle is labelled inside itself (below), so it gets no label above
+    // the widest highlighted rectangle is labeled inside itself (below), so it gets no label above
     if(d.highlight&&r.x1-r.x0>=180&&y(0)-r.top>=140){ r.interior=true; return; }
     var w=Math.max(ab.length*8,ps.length*6.6)+6, cx=(r.x0+r.x1)/2, tier=0, box;
     for(;tier<8;tier++){

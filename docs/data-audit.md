@@ -40,7 +40,7 @@ supported; removed from the public story.
 | "16.7 million … 25% of everyone of reproductive age in the country" | The population is women 15–44 in the covered counties |
 | "Only 41% of US counties saw their drive change at all" | Not part of the agreed story; not recomputed for display |
 | "Ten counties carry 47% of it" | Not part of the agreed story; not displayed |
-| "Nothing on this site is estimated, modelled by us, or typed in by hand" | PLACES is modeled, WONDER was exported by hand, and the project derives measures |
+| "Nothing on this site is estimated, modeled by us, or typed in by hand" | PLACES is modeled, WONDER was exported by hand, and the project derives measures |
 
 ## Coverage
 
@@ -66,6 +66,6 @@ burden shares sum to 100%; the 316-of-589 and rurality numbers recomputed indepe
 ## Not verifiable from this repository
 
 The supplied tables were produced by `build_final.py` from raw downloads that are not in this
-repository (see `data/source/PROVENANCE.md`). Values such as the Myers road distances, AHRF counts
+repository (see `methods.html`). Values such as the Myers road distances, AHRF counts
 and Guttmacher tiers are taken as supplied. Recomputing them requires the upstream script and
 raw files.

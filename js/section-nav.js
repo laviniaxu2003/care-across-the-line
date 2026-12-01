@@ -32,7 +32,7 @@ mark(secs[0].id);
 (function(){
   var ol=document.querySelector(".railnav ol"), lis=[].slice.call(document.querySelectorAll(".railnav li"));
   var root=document.documentElement, ticking=false;
-  function nodeY(li){ var o=li.getBoundingClientRect().top-ol.getBoundingClientRect().top; return o+13; }   // centre of the stop's ring
+  function nodeY(li){ var o=li.getBoundingClientRect().top-ol.getBoundingClientRect().top; return o+13; }   // center of the stop's ring
   function update(){
     ticking=false;
     var max=root.scrollHeight-innerHeight;
