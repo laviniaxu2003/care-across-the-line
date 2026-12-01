@@ -753,3 +753,19 @@ body.methods ul.take .ev{font-size:var(--fs-md)}
   nav a.lnk + a.lnk{margin-left:var(--s-2)}
   .theme-toggle{margin-left:var(--s-1);padding:4px 7px}
 }
+
+/* ---- Data & Methods, second pass: edge to edge text and smaller type throughout ---- */
+body.methods .wrap{max-width:none;padding-inline:var(--s-6)}
+body.methods{font-size:14.5px}
+body.methods .hero h1{font-size:clamp(23px,2.4vw,30px)}
+body.methods .hero .kicker{font-size:10.5px}
+body.methods .hero .lede{font-size:clamp(14.5px,1.15vw,16px);line-height:1.5}
+body.methods h2{font-size:clamp(19px,1.9vw,23px);margin-bottom:var(--s-2)}
+body.methods p,body.methods ul.take,body.methods .note{font-size:14.5px;line-height:1.55}
+body.methods ul.take .ev{font-size:13.5px}
+body.methods ul.take .num{font-size:12px}
+body.methods table.src,body.methods table.dt{font-size:13.5px}
+body.methods table.src th,body.methods table.dt th{font-size:10px}
+body.methods section{padding-block:var(--s-5) var(--s-3)}
+body.methods footer{font-size:12.5px}
+@media (max-width:620px){ body.methods .wrap{padding-inline:var(--s-4)} }
