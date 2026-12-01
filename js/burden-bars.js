@@ -146,9 +146,7 @@ function drawArea(W){
     var ry=M.t+2, line=22;
     var halo=function(t){ return t.attr("paint-order","stroke").attr("stroke","var(--chart-bg)").attr("stroke-width",5).attr("stroke-linejoin","round"); };
     halo(readout.append("text").attr("x",rx).attr("y",ry+12).attr("font-family","var(--f-display)").attr("font-size",20).attr("font-weight",800)
-      .attr("fill","var(--ink)")).text(d.label)
-      .append("tspan").attr("font-family","var(--f-body)").attr("font-size",12).attr("font-weight",500).attr("font-style","italic")
-        .attr("fill","var(--ink-3)").text(d.state_abbr===picked?"  \u00b7 selected":"");
+      .attr("fill","var(--ink)")).text(d.label);
     var items=[["w",ns.M(d.women_affected),"women aged 15–44 affected","width"],
                ["h",String(Math.round(d.avg_added_miles)),"average added miles","height"],
                ["a",pct(d.share_pct),"of the national total","area"]];
