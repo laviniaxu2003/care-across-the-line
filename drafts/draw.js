@@ -5,7 +5,7 @@
 "use strict";
 var D=window.DRAFT, YEARS=D.years;
 var BANDS=[
-  {k:"restrictive", c:"var(--accent)",   lab:D.labels.restrictive, n:D.n_states.restrictive},
+  {k:"restrictive", c:"var(--restrict)", lab:D.labels.restrictive, n:D.n_states.restrictive},
   {k:"middle",      c:"var(--tier-mid)", lab:D.labels.middle,      n:D.n_states.middle},
   {k:"protective",  c:"var(--protect)",  lab:D.labels.protective,  n:D.n_states.protective}
 ];

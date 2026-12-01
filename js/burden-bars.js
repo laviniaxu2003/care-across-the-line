@@ -1,5 +1,8 @@
 /* VIEW B: each state's share of added population-weighted distance, May 2022 -> July 2026.
-   Top states individually, the rest as one explicitly aggregated "Other states" bar (last). */
+   Top states individually, the rest as one explicitly aggregated "Other states" bar (last).
+   Emphasis is --hl, Harvard Crimson: the three states this section is about are filled with it
+   and everything else is a neutral grey. The crimson marks what the sentence above the chart
+   names; it is not a policy category, and no other chart uses it for data. */
 window.CATL = window.CATL || {};
 window.CATL.burdenBars = function(rows, all, head, sel){
 "use strict";
@@ -7,6 +10,7 @@ var ns=window.CATL;
 var root=document.querySelector(sel);
 var top3=head.burden.top3_share_pct;
 var pct=function(v){ return v.toFixed(1)+"%"; };
+var picked=null;   // the state chosen by a click (or tap, Enter, Space); null means Texas, the default
 
 /* the selected county's state: its own bar, or the "Other" bar when it is folded in there */
 function mine(d){
@@ -69,11 +73,12 @@ function drawArea(W){
     .attr("width",function(r){return Math.max(1,r.x1-r.x0-gap);}).attr("height",function(r){return y(0)-r.top;})
     .attr("fill",function(r){return r.d.highlight?"var(--hl)":r.d.is_other?"var(--surface-2)":"var(--retained)";})
     .call(outline)
-    .attr("tabindex",0).attr("role","img")
+    .attr("tabindex",0).attr("role","button").attr("aria-pressed","false")
     .attr("aria-label",function(r){ var d=r.d; return d.label+": "+pct(d.share_pct)+" of the burden, "+ns.M(d.women_affected)+" women affected, "+Math.round(d.avg_added_miles)+" average added miles"; })
-    .on("pointerover",function(e,r){ activate(r); })
-    .on("pointerleave",function(e){ if(e.pointerType==="mouse") activate(geo[0]); })
-    .on("focus",function(e,r){ activate(r); })
+    // the readout and the axis brackets change only when a state is picked (click, tap, Enter or Space);
+    // pointing at a bar shows the usual tooltip and nothing else
+    .on("click",function(e,r){ pick(r); })
+    .on("keydown",function(e,r){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(r); } })
     .on("mousemove",function(e,r){ var d=r.d;
       ns.tip(e,"<div class='t'>"+d.label+"</div>"+d.share_pct.toFixed(2)+"% of the total burden<br>"+
         "<span class='k'>women affected</span> "+ns.fmt(Math.round(d.women_affected))+"<br>"+
@@ -106,7 +111,7 @@ function drawArea(W){
     if(!r.interior) return;
     var cx=r.x0+16, ty=r.top+22;
     svg.append("text").attr("x",cx).attr("y",ty).attr("font-size",13).attr("font-weight",600).attr("fill","var(--on-hl)").text(r.d.label);
-    svg.append("text").attr("x",cx).attr("y",ty+44).attr("font-family","var(--f-serif)").attr("font-size",44).attr("font-weight",600)
+    svg.append("text").attr("x",cx).attr("y",ty+44).attr("font-family","var(--f-display)").attr("font-size",46).attr("font-weight",900)
       .attr("fill","var(--on-hl)").text(pct(r.d.share_pct));
     svg.append("text").attr("x",cx).attr("y",ty+64).attr("font-size",12.5).attr("fill","var(--on-hl)").text("of the added distance");
   });
@@ -114,9 +119,20 @@ function drawArea(W){
      bracket on the running-total axis, its height as a bracket on the miles axis, and its area as a share, with
      the same three measurements spelled out beside the chart. Next to Texas, a narrow state shows why a long
      added distance does not make a large share: the ratios are exact (area ratio = burden ratio). */
+  var keptG=svg.append("g").attr("pointer-events","none").attr("aria-hidden","true");   // above the rectangles
   var base=H-M.b, T0=geo[0];
+  function current(){ return geo.filter(function(r){return r.d.state_abbr===picked;})[0]||T0; }
+  function pick(r){
+    picked=(picked===r.d.state_abbr)?null:r.d.state_abbr;
+    g.attr("aria-pressed",function(z){ return z.d.state_abbr===picked?"true":"false"; });
+    activate(current());
+  }
   function activate(r){
-    meas.selectAll("*").remove(); readout.selectAll("*").remove();
+    meas.selectAll("*").remove(); readout.selectAll("*").remove(); keptG.selectAll("*").remove();
+    // the kept state wears an inset outline whatever is being previewed
+    var kept=geo.filter(function(z){return z.d.state_abbr===picked;})[0];
+    if(kept) keptG.append("rect").attr("x",kept.x0+gap/2+2).attr("y",kept.top+2).attr("width",Math.max(1,kept.x1-kept.x0-gap-4))
+      .attr("height",Math.max(1,y(0)-kept.top-4)).attr("fill","none").attr("stroke","var(--ink)").attr("stroke-width",2);
     var d=r.d, x0=r.x0+gap/2, x1=r.x1-gap/2, top=r.top, mk="var(--ink)";
     if(x0>M.l+4) meas.append("line").attr("x1",M.l).attr("x2",x0).attr("y1",top).attr("y2",top)
       .attr("stroke",mk).attr("stroke-width",1).attr("stroke-dasharray","3 3");
@@ -129,7 +145,7 @@ function drawArea(W){
     if(W-M.r-rx<210) rx=W-M.r-210;
     var ry=M.t+2, line=22;
     var halo=function(t){ return t.attr("paint-order","stroke").attr("stroke","var(--chart-bg)").attr("stroke-width",5).attr("stroke-linejoin","round"); };
-    halo(readout.append("text").attr("x",rx).attr("y",ry+12).attr("font-family","var(--f-serif)").attr("font-size",19).attr("font-weight",600)
+    halo(readout.append("text").attr("x",rx).attr("y",ry+12).attr("font-family","var(--f-display)").attr("font-size",20).attr("font-weight",800)
       .attr("fill","var(--ink)")).text(d.label);
     var items=[["w",ns.M(d.women_affected),"women aged 15–44 affected","width"],
                ["h",String(Math.round(d.avg_added_miles)),"average added miles","height"],
@@ -162,7 +178,8 @@ function drawArea(W){
     live.text(d.label+": "+ns.M(d.women_affected)+" women affected (width), "+Math.round(d.avg_added_miles)+
       " average added miles (height), "+pct(d.share_pct)+" of the national total (area). "+cmp);
   }
-  activate(geo[0]);
+  g.attr("aria-pressed",function(z){ return z.d.state_abbr===picked?"true":"false"; });
+  activate(current());
   // shared annotation for the highlighted states (contiguous at the left)
   var hg=geo.filter(function(r){return r.d.highlight;});
   if(hg.length){
@@ -170,7 +187,7 @@ function drawArea(W){
     svg.append("path").attr("d","M"+bx0+","+(by+6)+"V"+by+"H"+bx1+"V"+(by+6)).attr("fill","none")
       .attr("stroke","var(--hl)").attr("stroke-width",1.5);
     svg.append("text").attr("x",(bx0+bx1)/2).attr("y",by-7).attr("text-anchor","middle").attr("font-size",13).attr("font-weight",600)
-      .attr("fill","var(--pol-1-text)").text(pct(top3)+" combined, TX + LA + TN");
+      .attr("fill","var(--hl)").text(pct(top3)+" combined, TX + LA + TN");
   }
 }
 
@@ -213,7 +230,7 @@ function drawBars(W){
     svg.append("text").attr("x",bx+16).attr("y",(y0+y1)/2+13).attr("font-size",11.5).attr("fill","var(--ink-2)")
       .text("TX + LA + TN");
   } else if(hi.length){
-    d3.select(root).append("p").attr("class","counts").html("<b style='color:var(--pol-1-text)'>Texas + Louisiana + Tennessee: "+pct(top3)+" combined</b>");
+    d3.select(root).append("p").attr("class","counts").html("<b style='color:var(--hl)'>Texas + Louisiana + Tennessee: "+pct(top3)+" combined</b>");
   }
 }
 

@@ -1,8 +1,8 @@
 /* VIEW C2: share of counties with no OB-GYN (2023), restrictive (ranks 1-2) vs protective (ranks 6-7) states,
    within metro and nonmetro counties. Paired dots on a common 0-100% scale; denominators in the table.
    The segment between each pair is the finding: it is drawn as a small road with a measurement bracket and its
-   length in percentage points. A dashed outline repeats the metro gap's length on the nonmetro row, starting from that
-   row's own protective dot, so the two gaps can be compared by eye despite their different starting positions. */
+   length in percentage points. The two brackets are on one scale and are labelled, so the similarity of the gaps
+   reads from the numbers; no second copy of the metro gap is drawn on the nonmetro row. */
 window.CATL = window.CATL || {};
 window.CATL.rurality = function(rows, sel){
 "use strict";
@@ -11,7 +11,7 @@ var root=document.querySelector(sel);
 var TYPES=["Metro","Nonmetro"];
 var R12="Ranks 1-2 (most restrictive)", R67="Ranks 6-7 (most protective)";
 // the data's own group labels, spelled out (the exact definitions are unchanged: ranks 1-2 and 6-7)
-var NAME={}; NAME[R12]="Most and Very Restrictive states"; NAME[R67]="Very and Most Protective states";
+var NAME={}; NAME[R12]="Very and Most Restrictive states"; NAME[R67]="Very and Most Protective states";
 var SHORT={}; SHORT[R12]="restrictive"; SHORT[R67]="protective";
 function get(t,g){ return rows.filter(function(d){return d.county_type===t&&d.policy_group===g;})[0]; }
 // percentage-point gap, restrictive minus protective, from the unrounded shares
@@ -22,11 +22,10 @@ function draw(){
   root.innerHTML="";
   var W=ns.width(root), narrow=W<560, rowH=76, M={t:12,r:narrow?22:40,b:42,l:narrow?78:104}, H=M.t+TYPES.length*rowH+M.b;
   var x=d3.scaleLinear().domain([0,100]).range([M.l,W-M.r]);
-  // key, as HTML so it wraps; the dashed item explains the outline on the second row
+  // key, as HTML so it wraps
   var key=d3.select(root).append("div").attr("class","legend");
   [["var(--pol-7)",NAME[R67]],["var(--pol-1)",NAME[R12]]].forEach(function(e){
     key.append("span").html("<i class='sw dot' style='background:"+e[0]+"'></i>"+e[1]); });
-  key.append("span").html("<i class='sw' style='background:none;border:1.5px dashed var(--ink-2);width:20px;height:11px;border-radius:6px'></i>The metro gap, repeated for comparison");
   var svg=d3.select(root).append("svg").attr("viewBox","0 0 "+W+" "+H).attr("role","img").attr("aria-labelledby","rur-t rur-d");
   svg.append("title").attr("id","rur-t").text("Share of counties with no OB-GYN, by county type and policy group, with the gap in percentage points");
   svg.append("desc").attr("id","rur-d").text(TYPES.map(function(t){
@@ -39,12 +38,6 @@ function draw(){
   TYPES.forEach(function(t,i){
     var yy=M.t+i*rowH+46, a=get(t,R67), b=get(t,R12), xa=x(a.pct_no_obgyn), xb=x(b.pct_no_obgyn);
     svg.append("text").attr("x",M.l-14).attr("y",yy+4).attr("text-anchor","end").attr("font-size",13).attr("fill","var(--ink)").text(t);
-    // the reference gap: the first row's length, laid on this row from its own protective dot
-    if(i>0){
-      var gx=x(a.pct_no_obgyn+GAP[TYPES[0]]);
-      svg.append("rect").attr("x",Math.min(xa,gx)).attr("y",yy-10).attr("width",Math.abs(gx-xa)).attr("height",20).attr("rx",10)
-        .attr("fill","none").attr("stroke","var(--ink-2)").attr("stroke-width",1.3).attr("stroke-dasharray","4 3").attr("pointer-events","none");
-    }
     // the gap as a small road: a bar with a dashed centre line, and a measurement bracket over it
     var gapTip=function(e){ ns.tip(e,"<div class='t'>"+t+" counties</div>"+pp(GAP[t])+" percentage points more likely to have no OB-GYN in "+
       SHORT[R12]+" states than in "+SHORT[R67]+" states<br><span class='k'>"+pp(b.pct_no_obgyn)+"% against "+pp(a.pct_no_obgyn)+"%</span>"); };

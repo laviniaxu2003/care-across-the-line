@@ -11,13 +11,12 @@ var plotted=rows.filter(function(d){ return d.drive_miles_change!=null && d.obgy
 var feats=topojson.feature(topo, topo.objects.counties).features;
 var stateMesh=topojson.mesh(topo, topo.objects.states, function(a,b){return a!==b;});
 var nation=topojson.feature(topo, topo.objects.nation);
-var st={metro:"all", hl:true, sel:null, hover:null, cell:null, peek:null};
+var st={metro:"all", sel:null, hover:null, cell:null, peek:null};
 var DIST=["≤0 mi",">0 to <100 mi","≥100 mi"], SUP=["0",">0 to 2.5",">2.5"];
 /* plain-language names for the matrix: class 1 of supply is "no OB-GYN", class 3 is the best supplied */
 var SUPL=["none","up to 2.5","over 2.5"];
 var DIST_SAYS=["saw no increase in distance","gained less than 100 miles","gained at least 100 miles"];
 var SUP_SAYS=["had no recorded OB-GYN","had up to 2.5 OB-GYNs per 10,000 women","had more than 2.5 OB-GYNs per 10,000 women"];
-var BOTH=[3,1];   // the emphasised combination: at least 100 more miles and no OB-GYN
 function color(d){ return d&&d.dist_class&&d.supply_class?"var(--b"+d.dist_class+(4-d.supply_class)+")":null; }
 function inFilter(d){ return st.metro==="all" || (d.metro!=null && String(d.metro)===st.metro); }
 function inCell(d){ return !st.cell || (d.dist_class===st.cell[0] && d.supply_class===st.cell[1]); }
@@ -40,15 +39,14 @@ msvg.append("path").datum(stateMesh).attr("d",path).attr("fill","none").attr("st
   .attr("stroke-width",.9).attr("pointer-events","none");
 var mapMark=msvg.append("g").attr("pointer-events","none");
 function rowOf(f){ return byFips[String(f.id)]; }
-function emph(d){ return !!d && st.hl && !st.cell && d.inc100_no_obgyn && inFilter(d) && !!color(d); }
+/* The default map is the whole bivariate surface: every county in the colour of its combination,
+   which the matrix beside it reads as a legend. Picking a cell is the only thing that dims the
+   rest, so one control - the matrix - governs emphasis. */
 function mapFill(){
   cpaths.attr("fill",function(f){ var d=rowOf(f), c=color(d); return c||"url(#hatch)"; })
     .attr("fill-opacity",function(f){ var d=rowOf(f); if(!d||!color(d)) return 1;
-      if(!inFilter(d)||!inCell(d)) return .12;
-      return st.hl && !st.cell ? (d.inc100_no_obgyn?1:.3) : 1; })
-    .attr("stroke",function(f){ return emph(rowOf(f))?"var(--ink)":"none"; })
-    .attr("stroke-width",function(f){ return emph(rowOf(f))?.6:0; })
-    .filter(function(f){ return emph(rowOf(f)); }).raise();
+      return (!inFilter(d)||!inCell(d)) ? .12 : 1; })
+    .attr("stroke","none").attr("stroke-width",0);
 }
 function mapMarks(){
   var ids=[st.sel,st.hover].filter(Boolean);
@@ -67,10 +65,10 @@ cpaths.on("mousemove",function(e,f){
 var scRoot=document.getElementById("county-scatter");
 var x,y,dots,marks,reg,delaunay,vis=[],SW,SH,SM;
 /* The three reference lines on this plot (0 and 100 miles, 2.5 and 0 OB-GYNs) cut it into the same nine
-   regions as the matrix. The cell you pick, hover, or the emphasised one by default is shaded here. */
+   regions as the matrix. The cell you pick, or the one you are pointing at, is shaded here. */
 function scatterRegion(){
   if(!reg||!x) return;
-  var c=st.cell||st.peek||(st.hl?BOTH:null);
+  var c=st.cell||st.peek;
   if(!c){ reg.attr("display","none"); return; }
   var dc=c[0], sc=c[1];
   var xs=[[x(-240),x(0)],[x(0),x(100)],[x(100),x(800)]][dc-1];
@@ -89,7 +87,7 @@ function drawScatter(){
   y=d3.scaleSqrt().domain([0,80]).range([SH-SM.b,SM.t]);
   var svg=d3.select(scRoot).append("svg").attr("viewBox","0 0 "+SW+" "+SH).attr("role","img")
     .attr("aria-label","Scatterplot of county distance change against OB-GYN supply").attr("aria-describedby","csc-d");
-  svg.append("desc").attr("id","csc-d").text(head.overlap.scatter_eligible+" counties. Counties with an increase of at least 100 miles and no OB-GYN are highlighted: "+head.overlap.inc100_no_obgyn+" of them.");
+  svg.append("desc").attr("id","csc-d").text(head.overlap.scatter_eligible+" counties, coloured by the same nine combinations as the map. Of these, "+head.overlap.inc100_no_obgyn+" gained at least 100 miles and had no OB-GYN; picking that cell in the matrix isolates them.");
   svg.append("g").attr("transform","translate(0,"+(SH-SM.b)+")")
     .call(d3.axisBottom(x).tickValues(narrow?[-200,0,200,400,600,800]:[-200,-100,0,100,200,300,400,500,600,700,800]).tickSizeOuter(0))
     .call(function(a){ a.selectAll("text").attr("font-size",11).attr("fill","var(--ink-2)"); a.selectAll("line,path").attr("stroke","var(--rule)"); });
@@ -125,22 +123,18 @@ function drawScatter(){
 }
 function scatterDots(){
   vis=plotted.filter(function(d){return inFilter(d);});
-  // highlighted subset drawn last so it sits on top
-  vis.sort(function(a,b){ return (st.hl?(a.inc100_no_obgyn-b.inc100_no_obgyn):0) || (inCell(a)-inCell(b)); });
+  vis.sort(function(a,b){ return inCell(a)-inCell(b); });        // a chosen cell's dots sit on top
   delaunay=d3.Delaunay.from(vis,function(d){return x(d.drive_miles_change);},function(d){return y(d.obgyn_per_10k_women);});
   dots.selectAll("circle").data(vis,function(d){return d.fips;}).join("circle")
     .attr("cx",function(d){return x(d.drive_miles_change);}).attr("cy",function(d){return y(d.obgyn_per_10k_women);})
-    .attr("r",function(d){ return st.hl&&!st.cell&&d.inc100_no_obgyn?3.4:2.6; })
-    // the emphasised group wears the map's own colour for it (the bivariate "both barriers" cell), not a second palette
-    .attr("fill",function(d){ if(st.cell) return inCell(d)?color(d):"var(--dot)";
-      return st.hl&&d.inc100_no_obgyn?color(d):"var(--dot)"; })
+    .attr("r",function(d){ return st.cell&&inCell(d)?3.4:2.8; })
+    // every dot wears its own cell's colour, so the plot, the map and the matrix read as one legend
+    .attr("fill",function(d){ return st.cell&&!inCell(d) ? "var(--dot)" : (color(d)||"var(--dot)"); })
     // counties with no OB-GYN all sit on the zero line; partial opacity lets overlapping dots build up so density shows
     .attr("fill-opacity",function(d){ var z=d.obgyn===0?.55:1;
-      if(st.cell) return inCell(d)?.9*z:.08;
-      return st.hl? (d.inc100_no_obgyn?.95*z:.1) : .35; })
-    .attr("stroke",function(d){ if(st.cell) return inCell(d)?"var(--ink)":"none";
-      return st.hl&&d.inc100_no_obgyn?"var(--chart-bg)":"none"; })
-    .attr("stroke-width",function(d){ return !st.cell&&st.hl&&d.inc100_no_obgyn?.6:.4; });
+      return st.cell ? (inCell(d)?.9*z:.08) : .72*z; })
+    .attr("stroke",function(d){ return st.cell&&inCell(d)?"var(--ink)":"none"; })
+    .attr("stroke-width",function(d){ return st.cell&&inCell(d)?.6:.4; });
   scatterRegion(); scatterMarks();
 }
 function scatterMarks(){
@@ -194,18 +188,17 @@ function matrix(){
   var inView=plotted.filter(inFilter).length;
   el.append("p").attr("class","selnote").attr("id","county-note").attr("aria-live","polite");   // above the grid, next to the map it describes
   var m=el.append("div").attr("class","matrix").attr("role","group").attr("aria-label","Pick a combination of added distance and OB-GYN supply");
-  m.append("div").attr("class","ay").text("OB-GYNs per 10,000 women, 2023");
+  m.append("div").attr("class","ay").text("OB-GYNs per 10,000 women");
   [3,2,1].forEach(function(sc){
     m.append("div").attr("class","rl").text(SUPL[sc-1]);
     [1,2,3].forEach(function(dc){
       var n=cellCount(dc,sc);
       var on=!!st.cell&&st.cell[0]===dc&&st.cell[1]===sc;
-      var both=dc===BOTH[0]&&sc===BOTH[1];
       // the bivariate cells keep their light-mode colours in dark mode too, so the label ink is fixed:
       // white on the three darkest cells, near-black elsewhere
       var dark=(dc===3&&sc===1)||(dc===2&&sc===1)||(dc===3&&sc===2);
       // d3 removes an attribute set to null, so coerce: a toggle button must always expose aria-pressed
-      var b=m.append("button").attr("type","button").attr("class","cell"+(both&&st.hl&&!st.cell?" emph":"")+(both?" both":""))
+      var b=m.append("button").attr("type","button").attr("class","cell")
         .attr("aria-pressed",on?"true":"false")
         .attr("aria-label","Distance change "+DIST[dc-1]+", OB-GYN supply "+SUP[sc-1]+" per 10,000 women: "+n+" counties, "+
           (inView?Math.round(100*n/inView):0)+" percent of those in view")
@@ -226,16 +219,15 @@ function matrix(){
   selNote();
   var rf=m.select("[data-refocus]"); if(!rf.empty()){ rf.attr("data-refocus",null); rf.node().focus({preventScroll:true}); }   // keep keyboard focus on the cell just used
 }
-/* the selected (or emphasised) combination, in plain words, with its live count */
+/* the selected combination, in plain words, with its live count */
 function selNote(){
   var p=d3.select("#county-note"); if(p.empty()) return;
-  var c=st.cell||(st.hl?BOTH:null);
-  if(!c){ p.html("Click a cell to isolate a combination on the map and in the scatterplot."); return; }
+  var c=st.cell;
+  if(!c){ p.html("Every county is coloured by its combination. Click a cell to isolate one on the map and in the scatterplot."); return; }
   var n=cellCount(c[0],c[1]);
   var who=st.metro==="all"?"":(st.metro==="1"?" (metro counties only)":" (nonmetro counties only)");
   var s="<b>"+ns.fmt(n)+"</b> counties that "+DIST_SAYS[c[0]-1]+" and "+SUP_SAYS[c[1]-1]+" in 2023"+who+".";
-  var h=(st.cell?"<span class='lbl'>Showing</span> ":"<span class='lbl'>Emphasized</span> ")+s;
-  if(st.cell) h+=" <button type='button' class='linkish' id='cell-clear'>Show all</button>";
+  var h="<span class='lbl'>Showing</span> "+s+" <button type='button' class='linkish' id='cell-clear'>Show all</button>";
   p.html(h);
   var cl=document.getElementById("cell-clear"); if(cl) cl.onclick=function(){ st.cell=null; refresh(); };
 }
@@ -252,7 +244,6 @@ d3.selectAll("#ctype button").on("click",function(){
   d3.selectAll("#ctype button").attr("aria-pressed",function(){return this.dataset.metro===st.metro;});
   refresh();
 });
-d3.select("#hl-toggle").on("change",function(){ st.hl=this.checked; refresh(); });
 var list=d3.select("#county-list");
 rows.slice().sort(function(a,b){return d3.ascending(a.label,b.label);}).forEach(function(d){ list.append("option").attr("value",d.label); });
 ns.countyReady();
@@ -264,9 +255,9 @@ function doSearch(){
 }
 d3.select("#county-search").on("change",doSearch).on("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); doSearch.call(this); } });
 d3.select("#county-reset").on("click",function(){
-  st={metro:"all",hl:true,sel:null,hover:null,cell:null};
+  st={metro:"all",sel:null,hover:null,cell:null,peek:null};
   d3.selectAll("#ctype button").attr("aria-pressed",function(){return this.dataset.metro==="all";});
-  document.getElementById("hl-toggle").checked=true; document.getElementById("county-search").value="";
+  document.getElementById("county-search").value="";
   ns.selectCounty(null); select(null); refresh();
 });
 
