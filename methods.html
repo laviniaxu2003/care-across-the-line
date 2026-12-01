@@ -43,8 +43,8 @@
 
 <section id="sources" aria-labelledby="h-sources">
   <h2 id="h-sources">The sources</h2>
-  <p>Five public sources, merged by county FIPS code into the team&rsquo;s processed tables (October 2026). The charts on this site use the
-     first three; the CDC sources are kept in the repository for possible future views.</p>
+  <p>Three public sources, merged by county FIPS code into the team&rsquo;s processed tables (October 2026), plus US Census
+     boundaries for the maps.</p>
   <div class="tblwrap"><table class="src">
     <thead><tr><th>Source</th><th>What we take from it</th><th>Period</th><th>Type</th></tr></thead>
     <tbody>
@@ -56,9 +56,6 @@
       <tr><td>HRSA Area Health Resource File 2024&ndash;25<br><a class="mono" href="https://data.hrsa.gov/topics/health-workforce/nchwa/ahrf">data.hrsa.gov</a></td>
           <td>OB-GYNs (MD + DO, non-federal), hospitals providing obstetric care, women aged 15&ndash;44, USDA rural&ndash;urban codes</td>
           <td>OB-GYN and hospital counts: 2023</td><td>Observed counts; population estimates</td></tr>
-      <tr><td>CDC PLACES</td><td>Preventive care, insurance, and transport measures (not charted)</td><td>BRFSS 2020 &amp; 2022</td><td><b>Modeled</b> small-area estimates</td></tr>
-      <tr><td>CDC WONDER<br><a class="mono" href="https://wonder.cdc.gov/">wonder.cdc.gov</a></td>
-          <td>Infant mortality, preterm birth, and prenatal visits (not charted)</td><td>2017&ndash;2024</td><td>Observed vital statistics, <b>exported by hand</b></td></tr>
       <tr><td>US county and state boundaries</td><td>us-atlas 3.0.1 (Census 2017 cartographic boundaries), state map and pre-projected county map</td><td>2017</td><td>Geometry</td></tr>
     </tbody>
   </table></div>
@@ -139,9 +136,6 @@
       They are not a pre-<i>Dobbs</i> baseline and do not show providers leaving.</span></li>
     <li><span class="num">05</span><span><b>Descriptive, not causal.</b> Overlaps between distance, local resources, rurality, and policy are descriptions.
       They do not isolate the effect of any policy.</span></li>
-    <li><span class="num">06</span><span><b>Health outcomes are not part of this story.</b> The supplied infant mortality, preterm, and prenatal-visit tables
-      cover only a few post-<i>Dobbs</i> years and are aggregated by state. They cannot show either harm or the absence of harm, so the story
-      does not use them.</span></li>
   </ul>
 </section>
 

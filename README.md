@@ -106,5 +106,5 @@ them. `js/rurality.js` is a compact worked example.
 ## Sources
 
 [Myers Abortion Facility Database](https://osf.io/8dg7r/) · [Guttmacher State Policy Database](https://states.guttmacher.org/policies/) ·
-HRSA Area Health Resource File · CDC PLACES · CDC WONDER · [us-atlas 3.0.1](https://github.com/topojson/us-atlas) (US Census boundaries).
+HRSA Area Health Resource File · [us-atlas 3.0.1](https://github.com/topojson/us-atlas) (US Census boundaries).
 Which files use which source, and every field, is documented in [`data/README.md`](data/README.md).
