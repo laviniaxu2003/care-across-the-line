@@ -760,4 +760,4 @@ body.methods footer{font-size:12.5px}
 @media (min-width:1120px){ .railnav li a{white-space:nowrap} .railnav .foot a{white-space:normal} }
 
 .hero .lede em{font-style:italic;font-weight:800;color:var(--hms-lemon)}
-.hero .lede .ctx{opacity:.72}   /* the Dobbs context sits back; the thesis in bold carries the paragraph */
+.hero .lede .ctx,.hero .lede b{opacity:.72}   /* both sentences at the same strength */
