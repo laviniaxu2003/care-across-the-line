@@ -1,6 +1,7 @@
 /* VIEW A2 (editorial companion to the trend line): "the road that keeps getting longer".
    The same series the line chart plots - mean_drive_miles_weighted for policy rank 1,
-   the Most Restrictive group - read at the three months the chart already annotates.
+   the Most Restrictive group - read at three months: before Dobbs, the first month after,
+   and the latest month in the data.
    Length along a fixed winding path is proportional to that average, so the road is a
    SCHEMATIC of a distance, not a route: no clinic coordinates, no geography, no claim
    about any individual's journey. The line chart below carries the full series. */
@@ -10,9 +11,12 @@ window.CATL.road = function(rows, sel){
 var ns=window.CATL;
 var root=document.querySelector(sel);
 var r1={}; rows.forEach(function(d){ if(d.policy_rank===1) r1[d.ym]=d.mean_drive_miles_weighted; });
+/* Three months: before the decision, the first month after it, and the latest month in the
+   data. The story is about access four years on, so the third stop is the end of the series
+   rather than a point early in the aftermath. */
 var STOPS=[{ym:"2022-05",label:"May 2022",note:"the month before the decision"},
            {ym:"2022-07",label:"July 2022",note:"the first month after"},
-           {ym:"2023-01",label:"January 2023",note:"eight months after"}]
+           {ym:"2026-07",label:"July 2026",note:"four years after the decision"}]
   .filter(function(s){ return r1[s.ym]!=null; })
   .map(function(s){ s.mi=r1[s.ym]; return s; });
 if(STOPS.length<2) return ns.fail(sel,"the Most Restrictive series is missing its key months");
@@ -60,7 +64,7 @@ var AVG_COLOR="var(--pol-1)";
 function makeRoad(g,d,o){
   var r={};
   // the whole journey, ghosted: the reader can see how much road is still to come
-  g.append("path").attr("d",d).attr("fill","none").attr("stroke","var(--rule)")
+  g.append("path").attr("d",d).attr("fill","none").attr("stroke","var(--rule-strong)")
     .attr("stroke-width",STROKE).attr("stroke-linecap","round").attr("opacity",.55);
   r.surface=g.append("path").attr("d",d).attr("fill","none").attr("stroke",o.color)
     .attr("stroke-width",STROKE).attr("stroke-linecap","round");
@@ -74,12 +78,12 @@ function addMarkers(g,r,o){
   // origin marker stays put; it is a county, not a person
   var p0=GEO?r.path.getPointAtLength(0):{x:o.x0,y:o.y0};
   g.append("circle").attr("cx",p0.x).attr("cy",p0.y).attr("r",5.5)
-    .attr("fill","var(--surface-1)").attr("stroke","var(--ink)").attr("stroke-width",2);
+    .attr("fill","var(--chart-bg)").attr("stroke","var(--ink)").attr("stroke-width",2);
   r.pin=g.append("g");
   // Violet, the access colour: the same token the catchment map rings its destination
   // with. The accent stays reserved for an emphasised subset and site chrome.
   r.pin.append("circle").attr("r",7).attr("fill","var(--pol-7)")
-    .attr("stroke","var(--surface-1)").attr("stroke-width",2.5);
+    .attr("stroke","var(--chart-bg)").attr("stroke-width",2.5);
   r.car=g.append("g").attr("aria-hidden","true");
   r.car.append("rect").attr("x",-7).attr("y",-3.5).attr("width",14).attr("height",7).attr("rx",2.5)
     .attr("fill",o.carFill).attr("stroke",o.carStroke).attr("stroke-width",1.5);
@@ -87,7 +91,7 @@ function addMarkers(g,r,o){
 }
 function textW(t){ meas.text(t); return meas.node().getComputedTextLength(); }
 function labelStyle(t){ return t.attr("font-size",11.5).attr("fill","var(--ink-2)").attr("text-anchor","middle")
-  .attr("paint-order","stroke").attr("stroke","var(--surface-1)").attr("stroke-width",3.5); }
+  .attr("paint-order","stroke").attr("stroke","var(--chart-bg)").attr("stroke-width",3.5); }
 function draw(){
   figWrap.selectAll("*").interrupt();
   figWrap.html("");
@@ -123,7 +127,7 @@ function draw(){
   startBoxes=[];
   var gA=svg.append("g");
   roadA=makeRoad(gA,d,{color:AVG_COLOR,dash:"var(--road-line)"});
-  var p0=addMarkers(gA,roadA,{x0:m.l,y0:m.t+h*0.82,carFill:"var(--ink)",carStroke:"var(--surface-1)"});
+  var p0=addMarkers(gA,roadA,{x0:m.l,y0:m.t+h*0.82,carFill:"var(--ink)",carStroke:"var(--chart-bg)"});
   roadA.pts=GEO?sample(roadA):[];
   var startLab=svg.append("text").attr("font-size",11.5).attr("fill","var(--ink-3)");
   if(!cty){
@@ -145,8 +149,8 @@ function draw(){
     } else gC.attr("transform","translate(0,"+STROKE+")");
     // the county road is --ink, so its centre dashes and car take the surface colour:
     // --ink is dark in light mode and light in dark mode, --surface-1 the reverse
-    roadC=makeRoad(gC,dC,{color:"var(--ink)",dash:"var(--surface-1)"});
-    var q0=addMarkers(gC,roadC,{x0:m.l,y0:m.t+h*0.82+STROKE,carFill:"var(--surface-1)",carStroke:"var(--ink)"});
+    roadC=makeRoad(gC,dC,{color:"var(--ink)",dash:"var(--chart-bg)"});
+    var q0=addMarkers(gC,roadC,{x0:m.l,y0:m.t+h*0.82+STROKE,carFill:"var(--chart-bg)",carStroke:"var(--ink)"});
     roadC.pts=GEO?sample(roadC):[];
     var cy=(GEO?q0.y:m.t+h*0.82+STROKE)+STROKE/2+14;
     svg.append("text").attr("x",p0.x-6).attr("y",cy).attr("text-anchor","start").attr("font-size",11.5)
@@ -259,9 +263,9 @@ function paint(mi,mc){
 
 function countyMi(i){ return cty?cty.mi[i]:null; }
 function avgCapFor(i){ var s=STOPS[i];
-  return "<b>"+s.label+"</b> &middot; "+s.note+" &middot; average across Most Restrictive counties, weighted by women aged 15–44"; }
+  return "<b>"+s.label+"</b>"+s.note+" &middot; Most Restrictive states, average"; }
 function ctyCapFor(i){ var s=STOPS[i], c=countyMi(i);
-  var t="<b>"+s.label+"</b> &middot; "+s.note+" &middot; road miles from "+cty.label;
+  var t="<b>"+s.label+"</b>"+s.note+" &middot; road miles from "+cty.label;
   if(c!=null&&i>0&&cty.mi[0]!=null&&ns.f1(c)===ns.f1(cty.mi[0])) t+=" &middot; no change since May 2022";
   return t; }
 /* The legend never changes size on a date click: the number sits in a column as wide as the widest
@@ -333,8 +337,8 @@ function applyCounty(){
 }
 
 /* ---- the road advances as it scrolls, keyed to the Compare buttons. B is the bottom edge of the button
-   row, VH the viewport height. May until the whole row is in view (B <= VH-16): July. A short extra
-   distance D later (B <= VH-16-D): January. D is chosen so that when January fires the whole graphic,
+   row, VH the viewport height. May until the whole row is in view (B <= VH-16): July 2022. A short extra
+   distance D later (B <= VH-16-D): July 2026. D is chosen so that when the last date fires the whole graphic,
    from the legend's top to the buttons, still sits below the 58px nav. Only a boundary crossing moves
    the date, with 8px of hysteresis, so resting on a boundary never makes the road flip. ---- */
 var NAV=58, EDGE=16, HYST=8, zone=0, ticking=false;

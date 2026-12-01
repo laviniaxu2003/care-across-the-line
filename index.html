@@ -11,22 +11,22 @@
 <title>Care Across the Line</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;0,9..144,900;1,9..144,700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=38">
-<script src="js/theme.js?v=1"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400..700;1,400..700&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&display=swap">
+<link rel="stylesheet" href="css/style.css?v=142">
+<script src="js/theme.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 </head>
 <body>
 
 <nav class="railnav" aria-label="Sections">
-  <p class="rl">Care Across the Line</p>
+  <p class="rl">The story</p>
   <ol>
-    <li><a href="#distance" data-sec="distance">How far is the nearest clinic?</a></li>
-    <li><a href="#concentration" data-sec="concentration">Where distance grew</a></li>
-    <li><a href="#local-care" data-sec="local-care">Where barriers overlap</a></li>
-    <li><a href="#across" data-sec="across">Care across state lines</a></li>
-    <li><a href="#planning" data-sec="planning">What this means</a></li>
+    <li><a href="#distance" data-sec="distance">The road gets longer</a></li>
+    <li><a href="#concentration" data-sec="concentration">Who bears the miles</a></li>
+    <li><a href="#local-care" data-sec="local-care">Where care is thin</a></li>
+    <li><a href="#across" data-sec="across">Across state lines</a></li>
+    <li><a href="#planning" data-sec="planning">What it adds up to</a></li>
   </ol>
   <p class="foot"><a href="methods.html">Data &amp; methods &rarr;</a></p>
 </nav>
@@ -35,7 +35,7 @@
   <a class="brand" href="index.html">Care Across the <i>Line</i></a>
   <a class="lnk" href="index.html" aria-current="page">The story</a>
   <a class="lnk" href="methods.html">Data &amp; methods</a>
-  <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Dark mode">
+  <button type="button" class="theme-toggle" aria-label="Switch to dark mode" data-mode="light">
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="currentColor"/></svg><span class="tt-label">Dark mode</span></button>
 </div></nav>
 <div id="data-status" class="banner" role="alert" hidden>Some data files could not be loaded, so one or more charts are missing.
@@ -44,59 +44,58 @@
 <div class="wrap">
 
 <header class="hero">
-  <p class="kicker">Four years after <i>Dobbs</i></p>
-  <h1>Care Across the Line</h1>
-  <p class="lede">Access to abortion care depends on <b>geography</b>, on <b>local healthcare resources</b>,
-     and on <b>networks that cross state lines</b>.</p>
-  <p class="byline">Claire Gutermuth &middot; Chloe Qiu &middot; Lavinia Xu &middot; CS 1710 &middot; Data through July 2026</p>
+  <div class="hero-meta"><p class="kicker">Four years after <i>Dobbs</i></p>
+    <p class="byline">Claire Gutermuth &middot; Chloe Qiu &middot; Lavinia Xu &middot; CS 1710 &middot; Data through July 2026</p></div>
+  <div class="hero-top">
+    <h1>Care Across the <em>Line</em></h1>
+    <!-- a road leaving the title: edge lines and a dashed centre line, running off the page -->
+    <span class="hero-road" aria-hidden="true"></span>
+  </div>
+  <div class="hero-story">
+    <p class="lede"><span class="ctx">In June 2022 the Supreme Court&rsquo;s <i>Dobbs</i> decision ended the federal right to abortion, and each
+       state began setting its own rules.</span> <b>Access to abortion care depends on <em>geography</em>, on <em>local healthcare resources</em>,
+       and on <em>networks that cross state lines</em>.</b></p>
+  </div>
 </header>
 
 <!-- A. HOOK: TRAVEL DISTANCE -->
 <section id="distance" aria-labelledby="h-distance">
   <p class="stage">Distance</p>
-  <h2 id="h-distance">How far would you have to travel for abortion care?</h2>
-  <div id="county-find">
-    <h3>Find your county</h3>
-    <div class="controls">
-      <div class="ctl"><label class="lab" for="find-input">County</label>
-        <input type="search" id="find-input" list="county-list" placeholder="e.g. Hinds, MS" autocomplete="off"></div>
-      <div class="ctl"><span class="lab">&nbsp;</span><button type="button" class="plain" id="find-clear">Clear</button></div>
+  <h2 id="h-distance">How far is the nearest abortion clinic?</h2>
+  <p class="fig-sub lead">Average road miles to the nearest open clinic in the Most Restrictive states.</p>
+  <figure id="fig-road" aria-labelledby="h-distance">
+    <div id="county-find" class="finder">
+      <div class="finder-copy"><h3>Compare your county</h3></div>
+      <div class="controls">
+        <div class="ctl"><label class="lab" for="find-input">County</label>
+          <span class="field"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/></svg>
+          <input type="search" id="find-input" list="county-list" placeholder="e.g. Hinds, MS" autocomplete="off"></span></div>
+        <div class="ctl"><span class="lab">&nbsp;</span><button type="button" class="plain" id="find-clear">Clear</button></div>
+      </div>
     </div>
-    <div class="status" id="st-find" role="status"></div>
-    <p class="counts" id="find-line" aria-live="polite"></p>
-  </div>
-
-  <p>In the most restrictive states, the average distance to the nearest open clinic rose more than
-     fivefold in the eight months after <i>Dobbs</i>. In the most protective states it barely moved.</p>
-  <figure id="fig-road" aria-labelledby="t-road">
-    <span class="flag">Schematic &middot; a distance, not a route</span>
-    <h3 id="t-road">The road that keeps getting longer</h3>
-    <p class="fig-sub">Average road miles to the nearest open clinic across counties in the Most Restrictive
-      policy group, weighted by women aged 15&ndash;44</p>
     <div class="status" id="st-road" role="status"></div>
     <div id="road"></div>
-    <p class="note">Length along the curve is proportional to that average. The curve itself is drawn, not
-      measured: it is not a route, a travel time, or any one person&rsquo;s journey, and no clinic locations
-      are plotted. The full monthly series for all seven policy groups is in the chart below.</p>
+    <div class="status" id="st-find" role="status"></div>
+    <p class="counts" id="find-line" aria-live="polite"></p>
+    <p class="note">Schematic: a distance, not a route; the curve is drawn, not measured. Averages are weighted by women aged
+      15&ndash;44. The Most Restrictive group is 17 states, including Texas, Louisiana, Alabama and Florida. The three dates are the
+      month before the <i>Dobbs</i> decision, the first month after it, and <b>July 2026</b>, the latest month in the data.</p>
   </figure>
   <figure id="fig-trend" aria-labelledby="t-trend">
-    <h3 id="t-trend">Take a closer look: average distance to the nearest open clinic, by policy group</h3>
-    <p class="fig-sub">Road miles, weighted by women aged 15&ndash;44. Policy groups use Guttmacher&rsquo;s October 2026
-      classification.</p>
-    <p class="howto"><b>How to read</b> Hover, tap, or focus the chart and use arrow keys for exact values.</p>
-    <div class="controls">
+    <h3 id="t-trend">Distance by policy group, 2019&ndash;2026</h3>
+    <p class="fig-sub">Monthly averages for Guttmacher&rsquo;s seven policy groups, from Most Restrictive to Most Protective.</p>
+    <div class="tiers legend" id="trend-fixed"></div>
+    <div class="status" id="st-trend" role="status"></div>
+    <div id="trend" class="chart"></div>
+    <div class="controls tools">
       <div class="ctl"><span class="lab" id="lab-range">Time range</span>
         <div class="seg" role="group" aria-labelledby="lab-range">
           <button type="button" data-range="full" aria-pressed="true">Jan 2019 &ndash; Jul 2026</button>
           <button type="button" data-range="focus" aria-pressed="false">Mar 2022 &ndash; Mar 2023</button>
         </div></div>
-      <div class="ctl"><span class="lab">Always shown</span>
-        <div class="tiers" id="trend-fixed"></div></div>
-      <div class="ctl"><span class="lab">Add policy groups</span>
-        <div class="tiers" id="trend-tiers"></div></div>
+      <details class="more ctl"><summary>Compare more policy groups</summary>
+        <div class="tiers" id="trend-tiers"></div></details>
     </div>
-    <div class="status" id="st-trend" role="status"></div>
-    <div id="trend" class="chart"></div>
     <p class="summary" id="trend-summary">Most Restrictive, in miles: <span data-h="r1_may2022">37.5</span> (May 2022),
       <span data-h="r1_jul2022">123.0</span> (July 2022), <span data-h="r1_jan2023">215.6</span> (January 2023),
       <span data-h="r1_jul2026">212.5</span> (July 2026). Most Protective: <span data-h="r7_may2022">9.7</span>,
@@ -120,23 +119,22 @@ laws changed.</p>
     <details class="data"><summary>Data table: key months, all seven policy groups</summary>
       <div class="tblwrap" id="trend-table"></div></details>
   </figure>
-  <p class="transition">That increase was not spread evenly across the country.</p>
+  <div class="tr"><span class="g-ruler" aria-hidden="true"></span>
+    <p>Those miles were not shared equally.</p></div>
 </section>
 
 <!-- B. CONCENTRATION -->
-<section id="concentration" aria-labelledby="h-conc">
-  <p class="stage">Where distance grew</p>
-  <h2 id="h-conc">Which states account for the greatest added distance burden?</h2>
-  <p>Weighting each county&rsquo;s added miles by the women aged 15&ndash;44 living there, three states carry
-     <b data-h="burden_top3">83.4%</b> of the national total.</p>
+<section id="concentration" class="plate" aria-labelledby="h-conc">
+  <p class="stage">Burden</p>
+  <h2 id="h-conc">Three states bear most of the added distance</h2>
+  <p>Weighting each county&rsquo;s added miles by the women aged 15&ndash;44 who live there, Texas, Louisiana and Tennessee
+     account for <b data-h="burden_top3">83.4%</b> of the national total.</p>
 
-  <figure id="fig-burden" aria-labelledby="t-burden">
-    <h3 id="t-burden">Each state&rsquo;s share of the added distance burden</h3>
-    <p class="fig-sub">Width is the women aged 15&ndash;44 affected, height is the average added miles, and area is the
-      state&rsquo;s share of the national total, May 2022 &rarr; July 2026</p>
+  <figure id="fig-burden" aria-labelledby="h-conc">
+    <p class="fig-sub">Width &times; height = area: each state&rsquo;s share of the added distance, May 2022 &rarr; July 2026.</p>
     <div class="status" id="st-burden" role="status"></div>
     <div id="burden" class="chart"></div>
-    <p class="howto"><b>How to read</b> Texas and Louisiana are nearly the same height, but Texas is about six times wider.</p>
+    <p class="howto"><b>How to read</b> Click a state to measure it. Texas and Louisiana are nearly as tall, but Texas is about six times wider.</p>
     <details class="data about"><summary>About the data</summary>
       <p class="note"><b>Formula.</b> For each county: women aged 15&ndash;44 &times; max(miles in July 2026 &minus; miles in May 2022, 0).
         Shorter trips count as zero, never as credit. A state&rsquo;s share is its sum divided by the national sum. This is a
@@ -146,39 +144,32 @@ laws changed.</p>
     <details class="data"><summary>Data table: every state with an added burden</summary>
       <div class="tblwrap" id="burden-table"></div></details>
   </figure>
-  <p class="transition">Many of the same counties have little maternity care of their own.</p>
+  <div class="tr"><svg class="g-cross" viewBox="0 0 64 32" width="64" height="32" aria-hidden="true" focusable="false"><path d="M2 27 C24 27 40 5 62 5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M2 5 C24 5 40 27 62 27" fill="none" stroke="var(--ink-3)" stroke-width="2.5" stroke-dasharray="5 4"/></svg>
+    <p>The biggest increases often fall in counties with little local care.</p></div>
 </section>
 
 <!-- C. LOCAL RESOURCES -->
 <section id="local-care" aria-labelledby="h-local">
-  <p class="stage">Local resources</p>
-  <h2 id="h-local">Where do reproductive healthcare barriers overlap?</h2>
-  <p>The largest increases in distance landed where local care was already thinnest:
-     <b data-h="inc100">589</b> counties gained 100 miles or more, and
-     <b data-h="inc100_no_obgyn">316</b> of them had no OB-GYN at all.</p>
+  <p class="stage">Local care</p>
+  <h2 id="h-local">Where longer distances meet thin local care</h2>
+  <p><b data-h="inc100">589</b> counties gained 100 miles or more, and <b data-h="inc100_no_obgyn">316</b> of them had no recorded OB-GYN in 2023.</p>
 
-  <figure id="fig-county" aria-labelledby="t-county">
-    <h3 id="t-county">Distance change against local OB-GYN supply, by county</h3>
-    <p class="fig-sub">Added road miles (May 2022 &rarr; July 2026) against OB-GYNs per 10,000 women aged 15&ndash;44 (2023)</p>
-    <p class="howto"><b>How to read</b> Every county appears twice, on the map and as a dot.
-      <b>Click one</b> to hold its details open.</p>
-    <div class="controls">
+  <figure id="fig-county" aria-labelledby="h-local">
+    <p class="fig-sub">Added road miles (May 2022 &rarr; July 2026) against OB-GYNs per 10,000 women aged 15&ndash;44 (2023).</p>
+    <div class="exp-tools">
       <div class="ctl"><label class="lab" for="county-search">Find a county</label>
-        <input type="search" id="county-search" list="county-list" placeholder="e.g. Hinds, MS" autocomplete="off">
+        <span class="field"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/></svg>
+        <input type="search" id="county-search" list="county-list" placeholder="e.g. Hinds, MS" autocomplete="off"></span>
         <datalist id="county-list"></datalist></div>
+      <div class="ctl"><span class="lab" id="lab-ctype">County type</span>
+        <div class="seg" role="group" aria-labelledby="lab-ctype" id="ctype">
+          <button type="button" data-metro="all" aria-pressed="true">All</button>
+          <button type="button" data-metro="1" aria-pressed="false">Metro</button>
+          <button type="button" data-metro="0" aria-pressed="false">Nonmetro</button>
+        </div></div>
       <div class="ctl"><span class="lab">&nbsp;</span><button type="button" class="plain" id="county-reset">Reset</button></div>
     </div>
-    <div class="controls">
-        <div class="ctl"><span class="lab" id="lab-ctype">County type</span>
-          <div class="seg" role="group" aria-labelledby="lab-ctype" id="ctype">
-            <button type="button" data-metro="all" aria-pressed="true">All</button>
-            <button type="button" data-metro="1" aria-pressed="false">Metro</button>
-            <button type="button" data-metro="0" aria-pressed="false">Nonmetro</button>
-          </div></div>
-        <div class="ctl"><span class="lab">Emphasis</span>
-          <label class="check"><input type="checkbox" id="hl-toggle" checked> Highlight +100 miles and no OB-GYN</label></div>
-    </div>
-    <p class="counts" id="county-counts" aria-live="polite"></p>
+    <p class="counts" id="county-counts" aria-live="polite" hidden></p>
     <div class="status" id="st-county" role="status"></div>
     <div class="explorer">
       <div class="panel">
@@ -194,15 +185,14 @@ laws changed.</p>
       </div>
     </div>
     <p class="summary">Of those <span data-h="inc100_no_obgyn">316</span> counties,
-      <span data-h="inc100_no_obgyn_no_hosp">297</span> also had no hospital providing obstetric care. These are
-      overlapping groups, not separate categories.</p>
+      <span data-h="inc100_no_obgyn_no_hosp">297</span> also had no hospital providing obstetric care. The groups overlap.</p>
     <details class="data about"><summary>About the data</summary>
       <p class="note"><b>Scatterplot.</b> One dot per county (<span data-h="scatter_eligible">3,140</span> with both measures).
         The vertical axis uses a <b>square-root scale</b> to spread out the many low values; tick labels show the original
         numbers. Dots are not jittered: counties with no OB-GYN sit exactly on the zero line. Dashed lines mark no change and
         +100 miles.</p>
       <p class="note"><b>Timing.</b> OB-GYN and hospital counts are a single 2023 snapshot, so they show where maternity care
-        was already thin, not whether providers left after <i>Dobbs</i>. Of the <span data-h="inc100_no_obgyn">316</span>
+        was thin in 2023, not whether providers left after <i>Dobbs</i>. Of the <span data-h="inc100_no_obgyn">316</span>
         counties above, <span data-h="inc100_no_obgyn_nonmetro">246</span> are nonmetro.</p>
       <p class="note"><b>County type.</b> USDA Rural-Urban Continuum Codes: 1&ndash;3 metro, 4&ndash;9 nonmetro. These are not
         the same as strictly urban and rural areas.</p>
@@ -211,54 +201,50 @@ laws changed.</p>
       <p class="note"><b>Sources.</b> Myers Abortion Facility Database; HRSA Area Health Resource File; county boundaries: US Census via us-atlas 3.0.1.</p></details>
   </figure>
 
-  <p style="margin-top:52px">Restrictive states have more nonmetro counties, and nonmetro counties have fewer
-     OB-GYNs. The gap survives that comparison.</p>
+  <div class="tr tr-gap"><h3 id="t-rural">Is it just rural?</h3></div>
+  <p>Restrictive states have more nonmetro counties, and nonmetro counties have fewer OB-GYNs. But the gap shows up in both kinds of county.</p>
   <figure id="fig-rural" aria-labelledby="t-rural">
-    <h3 id="t-rural">Counties with no OB-GYN, by county type and policy group</h3>
-    <p class="fig-sub">Share of counties with no OB-GYN recorded in 2023. Shares count counties, not population.</p>
+    <p class="fig-sub">Share of counties (not population) with no recorded OB-GYN in 2023.</p>
     <div class="status" id="st-rural" role="status"></div>
     <div id="rural" class="chart"></div>
-    <p class="summary">No OB-GYN, ranks 1&ndash;2 against ranks 6&ndash;7. Metro <span data-h="short_r12_metro">33.2%</span>
-      against <span data-h="short_r67_metro">11.0%</span>; nonmetro <span data-h="short_r12_nonmetro">66.0%</span> against
-      <span data-h="short_r67_nonmetro">44.9%</span>; all counties <span data-h="short_r12">54.5%</span> against
-      <span data-h="short_r67">30.2%</span>.</p>
+    <p class="summary">Counties in the most restrictive states are more likely to have no OB-GYN in both settings: by
+      <span id="gap-metro">22.2</span> percentage points among metro counties and <span id="gap-nonmetro">21.1</span> among nonmetro.
+      This compares groups of states. It does not show that policy caused the difference, and other factors may play a part.</p>
     <details class="data about"><summary>About the data</summary>
-      <p class="note"><b>Groups.</b> Ranks 1&ndash;2 are Most Restrictive and Very Restrictive; ranks 6&ndash;7 are Very
-        Protective and Most Protective (October 2026 classification). Metro means USDA codes 1&ndash;3.</p>
+      <p class="note"><b>Groups.</b> &ldquo;Restrictive&rdquo; is policy ranks 1&ndash;2 (Very Restrictive and Most Restrictive); &ldquo;protective&rdquo; is ranks 6&ndash;7 (Very
+        Protective and Most Protective), from the October 2026 classification. Metro means USDA codes 1&ndash;3.</p>
       <p class="note"><b>What this is not.</b> A descriptive comparison. It does not isolate an effect of policy or account
         for every aspect of rurality.</p></details>
     <details class="data"><summary>Data table with denominators</summary><div class="tblwrap" id="rural-table"></div></details>
   </figure>
-  <p class="transition">And for a quarter of the country, the nearest clinic is in another state altogether.</p>
+  <div class="tr"><svg class="g-line" viewBox="0 0 64 32" width="64" height="32" aria-hidden="true" focusable="false"><path d="M32 1 V31" stroke="var(--ink-3)" stroke-width="2.5"/><path d="M2 16 H58" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M52 9 L61 16 L52 23" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg>
+    <p>And for one in four women aged 15&ndash;44, the nearest clinic is across a state line.</p></div>
 </section>
 
 <!-- D. MAIN MESSAGE: CROSS-STATE CATCHMENTS -->
 <section id="across" aria-labelledby="h-across">
-  <p class="stage">Across state lines</p>
-  <h2 id="h-across">What about care across state lines?</h2>
+  <p class="stage">State lines</p>
+  <h2 id="h-across">The nearest clinic is often in another state</h2>
   <div class="msg">
-    <p class="big"><em data-h="crossing_women">16.7 million</em> women aged 15&ndash;44 live in counties whose nearest open
-      abortion clinic is in another state.</p>
-    <p>A state&rsquo;s policy decides where clinics operate inside its borders, not where its residents&rsquo;
-      nearest clinic sits.</p>
-  </div>
-  <div class="tiles">
-    <div class="tile"><div class="n hl" data-h="crossing_pct">25.7%</div><div class="l">of women aged 15&ndash;44 in the counties covered, July 2026</div></div>
-    <div class="tile"><div class="n" data-h="ks_clinics">7</div><div class="l">Kansas clinics, nearest for <span data-h="ks_incoming">6.1 million</span> women in <span data-h="ks_origin_states">5</span> other states</div></div>
-    <div class="tile"><div class="n" data-h="states_to_zero">13</div><div class="l">states with a clinic in May 2022 and none in July 2026</div></div>
+    <p class="big">In July 2026, <em data-h="crossing_women">16.7 million</em> women aged 15&ndash;44 lived in counties whose nearest open
+      abortion clinic was in another state.</p>
+    <p>A state&rsquo;s laws decide where clinics operate inside its borders, not where its residents&rsquo; nearest clinic sits.</p>
   </div>
 
-  <figure id="fig-catch" aria-labelledby="t-catch">
-    <h3 id="t-catch">Where the nearest clinic actually is</h3>
-    <p class="fig-sub">Modelled nearest-clinic connections for July 2026 &mdash; not observed trips, and not driving routes.</p>
+  <figure id="fig-catch" aria-labelledby="h-across">
+    <p class="fig-sub">Modelled from county distances in July 2026: where women live and where their nearest open clinic is, not observed trips or driving routes. <span data-h="states_to_zero">13</span> states had a
+      clinic in May 2022 and none by July 2026.</p>
 
+    <div class="legend" id="catch-legend"></div>
     <div class="pick" role="group" aria-label="Explore a state">
-      <span class="pick-hint">Select a state to see where its nearest clinics are:</span>
+      <span class="pick-hint">Click any state, or try:</span>
       <button type="button" class="chip" data-state="TX">Texas</button>
       <button type="button" class="chip" data-state="TN">Tennessee</button>
       <button type="button" class="chip" data-state="LA">Louisiana</button>
-      <button type="button" class="chip ghost" id="catch-reset" disabled>Overview</button>
+      <button type="button" class="chip" data-state="KS">Kansas</button>
+      <button type="button" class="chip ghost" id="catch-reset" disabled>National overview</button>
     </div>
+    <p class="note pick-why">Texas, Tennessee and Louisiana carry the most added distance (see above). Kansas is the opposite case: the state that most women from elsewhere live nearest to.</p>
 
     <div class="status" id="st-catch" role="status"></div>
     <div class="catch">
@@ -266,20 +252,18 @@ laws changed.</p>
       <aside class="jpanel" id="catch-profile" aria-live="polite"></aside>
     </div>
     <div class="catch-foot">
-      <div class="legend" id="catch-legend"></div>
       <p class="note" id="catch-note" aria-live="polite"></p>
     </div>
 
     <details class="data about"><summary>About the data</summary>
-      <p class="note"><b>What an arrow means.</b> Each county is assigned to the state holding its nearest open clinic by
-        road distance (Myers database, July 2026); those assignments are added up by home state and clinic state. An
-        arrow runs from the home state to the clinic state and points at the clinic state; its stroke width is
-        proportional to the women aged 15&ndash;44 involved. States are shaded by the role they play in the connections
-        currently drawn: <b>origin</b> where the women live, <b>destination</b> where their nearest clinic is. The curves
-        are schematic lines between state centres: not driving routes, not actual trips, appointments or patients, and no
-        individual clinic has been identified. The traced journey follows the same schematic curve.</p>
-      <p class="note"><b>Catchment per clinic</b> is no longer drawn as circles on the map, where it competed with the
-        arrows. Each state&rsquo;s figure is in its own detail panel, under &ldquo;All figures for&rdquo;.</p>
+      <p class="note"><b>What a band means.</b> Each county is assigned to the state holding its nearest open clinic by
+        road distance (Myers database, July 2026); those assignments are added up by home state and clinic state. A
+        band runs from the home state (open ring symbol: where the women live) to the clinic state (cross symbol: where their
+        nearest open clinic is); its width is proportional to the women aged 15&ndash;44 involved. States are shaded by the role they
+        play in the connections drawn. The bands are schematic curves between state centres: not driving routes, not actual
+        trips, appointments or patients, and neither the symbols nor the curves mark any real place or any point where a
+        state line is crossed. No individual clinic has been identified.</p>
+      <p class="note"><b>Per-clinic figures</b> are not drawn on the map. Each state&rsquo;s figure is in its panel, under &ldquo;All figures for&rdquo;.</p>
       <p class="note"><b>The overview shows the six largest connections</b> of <span data-h="cross_links">100</span>,
         ranked by women aged 15&ndash;44. Selecting a state draws every one of its connections, including the smallest,
         and <b>Show all connections</b> draws the full set. Nothing is discarded.</p>
@@ -290,23 +274,23 @@ laws changed.</p>
   </figure>
 </section>
 
-<!-- F. PLANNING -->
-<section id="planning" aria-labelledby="h-plan">
-  <p class="stage">What follows</p>
-  <h2 id="h-plan">What this means for planning</h2>
-  <p>These data show where the nearest clinic is and what care exists nearby. Three things follow.</p>
-  <ul class="take">
-    <li><span class="num">01</span><span><b>Plan across state lines, not inside them.</b>
-      <span class="ev">For <span data-h="crossing_women">16.7 million</span> women aged 15&ndash;44 the nearest clinic is
-      in another state, so a policy map does not describe where people would have to go.</span></span></li>
-    <li><span class="num">02</span><span><b>Where abortion care is now far away, maternity care has to be close.</b>
-      <span class="ev"><span data-h="inc100_no_obgyn">316</span> counties that gained 100+ miles had no OB-GYN, and
-      <span data-h="inc100_no_obgyn_no_hosp">297</span> of those no obstetric hospital either. Whatever one thinks about
-      abortion policy, those counties need prenatal and delivery care within reach.</span></span></li>
-    <li><span class="num">03</span><span><b>Read these as potential access, not as care received.</b>
-      <span class="ev">Distance and clinic counts say nothing about appointments, staffing, or who actually travels, and
-      should be paired with capacity and utilization data before any allocation decision.</span></span></li>
+<!-- E. CONCLUSION -->
+<section id="planning" class="wash" aria-labelledby="h-plan">
+  <p class="stage">Together</p>
+  <h2 id="h-plan">Three lines that shape access</h2>
+  <p class="synth">The places where abortion care moved farthest away often have little other care nearby, and for many women the
+    nearest clinic now lies across a state line.</p>
+  <ul class="lines3">
+    <li><svg class="g-road" viewBox="0 0 64 32" width="64" height="32" aria-hidden="true" focusable="false"><path d="M2 16 H62" stroke="var(--accent)" stroke-width="7"/><path d="M2 16 H62" stroke="var(--accent-wash)" stroke-width="1.5" stroke-dasharray="6 5"/></svg>
+      <span><b>Distance.</b> Roads to the nearest clinic grew much longer, mostly in a few large, restrictive states.</span></li>
+    <li><span class="g-gap" aria-hidden="true"></span>
+      <span><b>Local care.</b> Many of those counties have no OB-GYN or obstetric hospital (a 2023 snapshot).</span></li>
+    <li><svg class="g-line" viewBox="0 0 64 32" width="64" height="32" aria-hidden="true" focusable="false"><path d="M32 1 V31" stroke="var(--ink-3)" stroke-width="2.5"/><path d="M2 16 H58" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M52 9 L61 16 L52 23" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg>
+      <span><b>State lines.</b> A state&rsquo;s laws stop at its border, but its residents&rsquo; nearest clinic may not.</span></li>
   </ul>
+  <p class="caveat">For planning, that means looking across state lines, and keeping prenatal and delivery care within reach where
+    abortion care is far. These are measures of potential access, not care received: they say nothing about appointments, cost,
+    staffing, or who actually travels, and they describe patterns, not causes.</p>
 </section>
 
 <footer>
@@ -318,14 +302,14 @@ laws changed.</p>
 <div id="tip" role="status" aria-live="off"></div>
 
 <script src="js/data.js?v=14"></script>
-<script src="js/road.js?v=11"></script>
-<script src="js/distance-trend.js?v=26"></script>
-<script src="js/burden-bars.js?v=24"></script>
-<script src="js/county-explorer.js?v=24"></script>
-<script src="js/rurality.js?v=24"></script>
-<script src="js/catchment-map.js?v=30"></script>
+<script src="js/road.js?v=13"></script>
+<script src="js/distance-trend.js?v=29"></script>
+<script src="js/burden-bars.js?v=63"></script>
+<script src="js/county-explorer.js?v=30"></script>
+<script src="js/rurality.js?v=50"></script>
+<script src="js/catchment-map.js?v=40"></script>
 <script src="js/county-find.js?v=14"></script>
 <script src="js/main.js?v=21"></script>
-<script src="js/section-nav.js?v=13"></script>
+<script src="js/section-nav.js?v=14"></script>
 </body>
 </html>

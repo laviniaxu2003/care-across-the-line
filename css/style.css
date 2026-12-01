@@ -1,394 +1,763 @@
-/* Care Across the Line - shared styles
-   Every data colour is a token below, redefined for dark mode, so charts never hard-code colour. */
-/* ---------------------------------------------------------------------------
-   Palette: ochre -> salmon -> olive -> grey -> slate violet -> orchid -> purple.
-   Every policy group has its own colour, warm on the restrictive side and violet
-   on the protective side. The poles sit on the blue-yellow axis, which survives
-   red-green colour blindness (dE2000 ~53 apart under protanopia/deuteranopia), and
-   no two groups fall below dE 9.9 under protan, deutan or tritan simulation.
-   Every line, bar and legend swatch clears 3:1 against the chart surface.
-   --conn is a darker violet (lighter in dark mode) than --pol-7 so cross-state
-   bands stay visible where they land on a destination state.
-   Deliberately not red/blue, which read as party colours.
+/* Care Across the Line - shared design system
+   ---------------------------------------------------------------------------
+   Three layers, kept apart on purpose:
 
-   Semantics            token
-   greater burden       --pol-1          ochre
-   greater access       --pol-7          violet
-   intermediate ranks   --pol-2..6       salmon, olive, grey, slate violet, orchid
-   connections          --conn           deep violet (a shade of the destination colour)
-   catchment map        --origin = --pol-1 (ochre, where women live), --dest = --pol-7
-                        (violet, nearest clinic), --path = --conn, so the last map reads in
-                        the same burden/access terms as every other chart
-   links, focus ring    --link           violet
-   brand / emphasis     --accent         pink
-   Hue never carries meaning alone: every chart pairs it with a legend, a
-   direct label, position, or a data table.
+   1. BRAND PALETTE (--hms-*)  The official Harvard Medical School colours, defined once.
+   2. INTERFACE TOKENS         Semantic roles (page, text, rules, accent, controls) built from the
+                               palette. Redefined for dark mode. Nothing below the token blocks
+                               hard-codes a colour.
+   3. DATA TOKENS (--pol-*, --origin, --dest, --path, --conn, --b**)  What the charts encode.
+                               Kept separate from the brand on purpose: the data stays neutral.
+
+   Interface colour roles
+     Parchment  page            Ink      text, headings
+     Crimson    brand, active navigation, selected controls, editorial emphasis (--accent)
+     Mortar     secondary text (darkened for contrast)      Shade  rules, gridlines
+     Slate      secondary text in dark mode                 Creme  one contextual highlight panel
+     Indigo / Blue Bonnet  keyboard focus ring only
+
+   Data colour semantics (unchanged in meaning, identical in both themes' hue family)
+     greater burden        --pol-1   ochre
+     emphasis in view B    --hl      Harvard Crimson. The one place the brand colour enters a
+                                     chart: it marks the three states the section is about, and
+                                     carries no policy meaning. Every other chart keeps hue for data.
+     greater access        --pol-7   Indigo
+     intermediate ranks    --pol-2..6
+     home state / clinic state / connection   --origin (ochre) / --dest (Indigo) / --path (deeper Indigo)
+     Deliberately not red vs blue, which read as party colours. Hue never carries meaning alone:
+     every chart pairs it with a legend, a direct label, position, or a data table.
    --------------------------------------------------------------------------- */
+
+/* ---- 1. brand palette (hmsidentityguide: brand-design/colors) ---- */
 :root{
-  --page:#e7e9ee; --surface-1:#ffffff; --surface-2:#f1f3f7;
-  --ink:#14161c; --ink-2:#4a4f5a; --ink-3:#6f7480;
-  --rule:#d2d5dd;
-  --accent:#d6264f;
+  --hms-crimson:#A51C30;  --hms-ink:#1E1E1E;
+  --hms-mortar:#8C8179;   --hms-parchment:#F3F3F1; --hms-slate:#8996A0; --hms-shade:#BAC5C6;
+  --hms-indigo:#293352;   --hms-bluebonnet:#4E84C4; --hms-ivy:#52854C;  --hms-pear:#C3D7A4;
+  --hms-lemon:#FFDB6D;    --hms-saffron:#D16103;    --hms-gold:#C4961A; --hms-creme:#F4EDCA;
+}
+
+/* ---- 2. interface tokens: light ---- */
+:root{
+  --page:var(--hms-parchment);
+  --chart-bg:var(--page);                 /* charts sit on the page; halos and separators use this */
+  --surface-1:#ffffff;                    /* white: inputs, tiles, the occasional content surface */
+  --surface-2:#E9E9E5;                    /* a step darker than Parchment: quiet panels, hover */
+  --ink:var(--hms-ink);
+  --ink-2:#3E3A36;                        /* body text (11:1 on Parchment) */
+  --ink-3:#645C55;                        /* Mortar darkened for text: 5.7:1 on Parchment */
+  --rule:#D5DAD9;                         /* hairlines: Shade, lightened */
+  --rule-strong:var(--hms-shade);         /* table heads, tile tops, heavier hairlines */
+  --control:var(--hms-mortar);            /* control outlines: 3.3:1 on Parchment (WCAG 1.4.11) */
+  --accent:var(--hms-crimson);
+  --on-accent:#ffffff;
+  --accent-wash:var(--hms-creme);         /* contextual highlight surface */
+  --focus:var(--hms-indigo);
+  --link:var(--hms-crimson);
+  --tip-bg:var(--hms-ink); --tip-fg:var(--hms-parchment);
+  --shadow:0 6px 24px rgba(30,30,30,.18);
+  --rail-bg:color-mix(in srgb,var(--hms-mortar) 12%,var(--hms-parchment));   /* sidebar: warm neutral, one step off the page */
+}
+
+/* ---- 3. data tokens: light ---- */
+:root{
+  /* Policy groups: ochre -> salmon -> olive -> grey -> light indigo -> mid indigo -> Indigo.
+     The protective end is the HMS Indigo family (no purple anywhere). Poles sit on the
+     blue-yellow axis, which survives red-green colour blindness; adjacent groups stay at
+     least dE76 14 apart under protan, deutan and tritan simulation. */
   --pol-1:#a36400; --pol-1-text:#a36400;
-  --pol-2:#d46e56; --pol-3:#655b3a; --pol-4:#85848c; --pol-5:#635a7f; --pol-6:#9e6dbc;
-  --pol-7:#703d9f; --pol-7-text:#703d9f;
-  /* Catchment map: the policy poles, resolved through var() so dark mode follows them. */
-  --origin:var(--pol-1);  /* ochre: where women live, farther from care */
-  --dest:var(--pol-7);    /* violet: the state holding their nearest clinic */
-  --conn:#3f1c63;                                  /* bands: a darker violet so they stand out over destination states */
-  --path:var(--conn);     /* the connection between them */
-  --link:#703d9f;                                  /* links and focus ring: violet, 6:1 on the page */
-  --retained:#8a909c; --neutral:#8d929b; --dot:#5b6170;
-  --spot:#ff8fa6;
-  --road-line:#f6f1dc;                             /* road centre line: a pale marking, visible under every CVD simulation */
+  --pol-2:#d46e56; --pol-3:#655b3a; --pol-4:#85848c; --pol-5:#6E7BAA; --pol-6:#46558A;
+  --pol-7:#293352; --pol-7-text:#293352;      /* HMS Indigo */
+  /* State map: the site's own burden and access poles. Home state (where women live) is ochre, clinic
+     state (where their nearest open clinic is) is Indigo, and the band between them is a deeper Indigo. */
+  --origin:var(--pol-1);
+  --dest:var(--pol-7);
+  --conn:#161D38;
+  --path:var(--conn);
+  --on-hl:#ffffff;            /* text on the crimson emphasis fill: 7.7:1 */
+  --hl:var(--hms-crimson);    /* emphasis in view B only (see the note above) */
+  --retained:#9aa0ab;         /* the states that are not emphasised: lightened so crimson carries */
+  --neutral:#8d929b; --dot:#5b6170;
+  --spot:var(--accent);
+  --road-line:#f6f1dc;
   /* Bivariate 3x3: --b<distance class><supply row>. Distance 1 = <=0, 2 = >0 to <100,
-     3 = >=100 mi; supply row 1 = >2.5 per 10k, 2 = >0 to 2.5, 3 = none. */
+     3 = >=100 mi; supply row 1 = >2.5 per 10k, 2 = >0 to 2.5, 3 = none. Same in both themes. */
   --b11:#e6e7ea; --b21:#f9c9b6; --b31:#e39a55;
   --b12:#aad5f2; --b22:#b6a082; --b32:#b77a4a;
   --b13:#6fa3cc; --b23:#7f8f9d; --b33:#b3123f;
-  --f-display:"Fraunces",Georgia,"Times New Roman",serif;
-  --f-body:"Archivo",system-ui,-apple-system,sans-serif;
-  --f-mono:"DM Mono",ui-monospace,SFMono-Regular,monospace;
-  --measure:85ch;
-  /* sizes used by the catchment panel; values follow the DM Mono label style used elsewhere */
-  --label:11px; --meta:13px; --caption:13.5px; --track:.14em;
-  --body:clamp(17px, 0.9rem + 0.45vw, 20px);   /* story text: larger on wide screens, since paragraphs run full width */
+  --on-bivar-dark:var(--hms-ink); --on-bivar-light:#ffffff;
 }
+
+/* ---- typography and spacing tokens ------------------------------------------
+   Three families, the project's original editorial voice:
+     Fraunces  display serif, high contrast, heavy. Headings, the brand, every big figure.
+     Archivo   grotesque sans. Running text and anything the reader reads in sentences.
+     DM Mono   the label voice. Kickers, stage marks, control labels, chart text, table
+               heads, the rail - anything that names a thing rather than says one.
+   The type scale and the vertical rhythm are the original ones; the colour tokens,
+   plates and motifs above are the current design and are untouched. ------------- */
+:root{
+  --f-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --f-body:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"DM Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  /* the names the rest of the sheet already uses, pointed at the restored families */
+  --f-serif:var(--f-display);
+  --f-sans:var(--f-body);
+  --fs-xs:12px; --fs-sm:13.5px; --fs-md:14.5px;
+  --fs-body:clamp(17px,.9rem + .45vw,20px);
+  --fs-h3:22px;
+  --fs-h2:clamp(30px,4.6vw,50px);
+  --fs-h1:clamp(44px,9vw,96px);
+  --fs-lede:clamp(20px,2.6vw,27px);
+  --lh-body:1.66;
+  --track:.14em;                           /* the mono label tracking, used everywhere a label is set */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:34px; --s-7:52px; --s-8:78px;
+  --measure:none;                          /* prose runs the full content width, same as the figures */
+  --content:1140px;
+  --nav-h:58px;
+  --rail-w:244px;                          /* just wide enough for the longest chapter name on either page, on one line */
+  --radius:3px;
+  /* legacy names still read by a few panels */
+  --label:11px; --meta:var(--fs-sm); --caption:var(--fs-sm); --body:var(--fs-body);
+}
+
+/* ---- dark: Ink as the foundation, not an inversion of light ---- */
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
-  --page:#101217; --surface-1:#181b21; --surface-2:#1e2129;
-  --ink:#edeff3; --ink-2:#b2b7c2; --ink-3:#8b909c; --rule:#2b2f38;
-  --accent:#f0587a;
+  --page:var(--hms-ink); --surface-1:#272726; --surface-2:#2D2D2B;
+  --ink:var(--hms-parchment); --ink-2:#D0D0CB; --ink-3:#A3ADB3;       /* Slate, lifted for text */
+  --rule:#3A3C3D; --rule-strong:#585D60; --control:#7A8387;
+  --rail-bg:color-mix(in srgb,var(--hms-mortar) 10%,var(--hms-ink));
+  --hl:#C4344A; --on-hl:#ffffff;   /* Crimson lifted so the emphasised bars read against Ink; white stays 5.3:1 */
+  --accent:#E8697C; --on-accent:#1E1E1E;                              /* Crimson, lifted to stay visible on Ink */
+  --accent-wash:#2F2B22;
+  --focus:#7FA6D6;                                                    /* Blue Bonnet, lifted */
+  --link:#EE8B9A;
+  --tip-bg:#3A3A38; --tip-fg:var(--hms-parchment); --shadow:0 6px 24px rgba(0,0,0,.5);
   --pol-1:#c48026; --pol-1-text:#c48026;
-  --pol-2:#efb867; --pol-3:#cbbd94; --pol-4:#7f858e; --pol-5:#ccb6f0; --pol-6:#7f55b9;
-  --pol-7:#9e70cf; --pol-7-text:#9e70cf;
-  --conn:#d2b8f5; --link:#b48ee0;
-  --retained:#9aa0ab; --neutral:#70757f; --dot:#9aa0ab; --spot:#c41e4a;
+  --pol-2:#efb867; --pol-3:#cbbd94; --pol-4:#7f858e; --pol-5:#6070AA; --pol-6:#8497D0;
+  --pol-7:#B3C0EA; --pol-7-text:#B3C0EA;      /* HMS Indigo, lifted to read on Ink */
+  --conn:#C9D3F4;
+  --retained:#9aa0ab; --neutral:#70757f; --dot:#9aa0ab;
 }}
 :root[data-theme="dark"]{
-  --page:#101217; --surface-1:#181b21; --surface-2:#1e2129;
-  --ink:#edeff3; --ink-2:#b2b7c2; --ink-3:#8b909c; --rule:#2b2f38;
-  --accent:#f0587a;
+  --page:var(--hms-ink); --surface-1:#272726; --surface-2:#2D2D2B;
+  --ink:var(--hms-parchment); --ink-2:#D0D0CB; --ink-3:#A3ADB3;
+  --rule:#3A3C3D; --rule-strong:#585D60; --control:#7A8387;
+  --rail-bg:color-mix(in srgb,var(--hms-mortar) 10%,var(--hms-ink));
+  --hl:#C4344A; --on-hl:#ffffff;   /* Crimson lifted so the emphasised bars read against Ink; white stays 5.3:1 */
+  --accent:#E8697C; --on-accent:#1E1E1E;
+  --accent-wash:#2F2B22;
+  --focus:#7FA6D6;
+  --link:#EE8B9A;
+  --tip-bg:#3A3A38; --tip-fg:var(--hms-parchment); --shadow:0 6px 24px rgba(0,0,0,.5);
   --pol-1:#c48026; --pol-1-text:#c48026;
-  --pol-2:#efb867; --pol-3:#cbbd94; --pol-4:#7f858e; --pol-5:#ccb6f0; --pol-6:#7f55b9;
-  --pol-7:#9e70cf; --pol-7-text:#9e70cf;
-  --conn:#d2b8f5; --link:#b48ee0;
-  --retained:#9aa0ab; --neutral:#70757f; --dot:#9aa0ab; --spot:#c41e4a;
+  --pol-2:#efb867; --pol-3:#cbbd94; --pol-4:#7f858e; --pol-5:#6070AA; --pol-6:#8497D0;
+  --pol-7:#B3C0EA; --pol-7-text:#B3C0EA;      /* HMS Indigo, lifted to read on Ink */
+  --conn:#C9D3F4;
+  --retained:#9aa0ab; --neutral:#70757f; --dot:#9aa0ab;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);
-  font-family:var(--f-body);font-size:17px;line-height:1.66;-webkit-font-smoothing:antialiased}
-.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
-.wrap{max-width:1180px;margin:0 auto;padding-inline:26px}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-:focus-visible{outline:3px solid var(--link);outline-offset:2px}
-
-/* nav */
-nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--page) 86%,transparent);
-  backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
-nav .wrap{display:flex;align-items:center;gap:22px;height:58px}
-nav .brand{font-family:var(--f-display);font-weight:900;letter-spacing:-.015em;font-size:18px;
-  text-decoration:none;color:var(--ink)}
-nav .brand i{font-style:italic;color:var(--accent)}
-nav a.lnk{margin-left:auto;font-size:13px;font-family:var(--f-mono);color:var(--ink-2);
-  text-decoration:none;letter-spacing:.01em}
-nav a.lnk + a.lnk{margin-left:20px}
-nav a.lnk:hover{color:var(--ink)}
-nav a.lnk[aria-current="page"]{color:var(--ink);border-bottom:2px solid var(--accent);padding-bottom:2px}
-/* light/dark switch (js/theme.js) */
-.theme-toggle{display:inline-flex;align-items:center;gap:7px;margin-left:20px;min-height:34px;padding:6px 12px;
-  font:inherit;font-family:var(--f-mono);font-size:13px;color:var(--ink-2);background:none;
-  border:1px solid var(--rule);border-radius:999px;cursor:pointer}
-.theme-toggle:hover{color:var(--ink);border-color:var(--ink-3)}
-.theme-toggle[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--page)}
 :root[data-theme="dark"]{color-scheme:dark}
 :root[data-theme="light"]{color-scheme:light}
 
-/* hero */
-.hero{padding-block:88px 52px}
-.kicker{font-family:var(--f-mono);font-size:12px;letter-spacing:.22em;
-  text-transform:uppercase;color:var(--accent);margin:0 0 24px}
-/* Headings fill their container and wrap normally (balanced wrapping broke lines early). */
-h1{font-family:var(--f-display);font-size:clamp(44px,9vw,96px);font-weight:900;
-  letter-spacing:-.025em;line-height:.98;margin:0;text-wrap:wrap;max-width:none}
-.lede{font-family:var(--f-display);font-weight:600;font-size:clamp(20px,2.6vw,27px);
-  line-height:1.38;max-width:none;margin:30px 0 0;color:var(--ink-2)}
-.lede b{color:var(--ink);font-weight:900}
-.byline{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-3);margin:32px 0 0;max-width:none}
-/* Line motif. The same rule appears three times, never more: closing the hero,
-   marking each section, and flagging the section you are reading. */
-.hero::after{content:"";display:block;height:2px;margin-top:34px;
-  background:linear-gradient(90deg,var(--accent) 0 72px,var(--rule) 72px 100%)}
 
-/* sections */
-section{padding-block:78px;border-top:1px solid var(--rule)}
-.stage{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.2em;
-  text-transform:uppercase;color:var(--ink-3);margin:0 0 16px;display:flex;align-items:center;gap:11px}
-.stage::before{content:"";width:34px;height:2px;background:var(--accent);flex:none}
-h2{font-family:var(--f-display);font-size:clamp(30px,4.6vw,50px);font-weight:800;
-  letter-spacing:-.02em;line-height:1.06;margin:0 0 22px;text-wrap:wrap;max-width:none}
-h3{font-family:var(--f-display);font-size:22px;font-weight:700;margin:0 0 8px;letter-spacing:-.01em;
-  text-wrap:wrap;max-width:none}
-p{max-width:none;font-size:var(--body);margin:0 0 20px;color:var(--ink-2)}
+/* ---- base ---- */
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);
+  font-family:var(--f-sans);font-size:var(--fs-body);line-height:var(--lh-body);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.mono{font-family:var(--f-mono)}
+.mono,.tnum{font-variant-numeric:tabular-nums}
+.wrap{max-width:var(--content);margin:0 auto;padding-inline:var(--s-5)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+::selection{background:var(--accent-wash)}
+a{color:var(--link);text-underline-offset:2px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+
+/* ---- top bar: quiet, subordinate to the story ---- */
+nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--page) 92%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;align-items:center;gap:var(--s-5);height:var(--nav-h)}
+nav .brand{font-family:var(--f-display);font-weight:900;font-size:18px;letter-spacing:-.015em;
+  text-decoration:none;color:var(--ink)}
+nav .brand i{font-style:italic;color:var(--accent)}
+nav a.lnk{margin-left:auto;font-family:var(--f-mono);font-size:13px;color:var(--ink-3);text-decoration:none;padding:4px 0;
+  border-bottom:2px solid transparent}
+nav a.lnk + a.lnk{margin-left:var(--s-4)}
+nav a.lnk:hover{color:var(--ink)}
+nav a.lnk[aria-current="page"]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.theme-toggle{display:inline-flex;align-items:center;gap:6px;margin-left:var(--s-4);min-height:32px;padding:4px 12px;
+  font:inherit;font-family:var(--f-mono);font-size:13px;color:var(--ink-2);background:none;
+  border:1px solid var(--control);border-radius:999px;cursor:pointer}
+.theme-toggle:hover{color:var(--ink);border-color:var(--ink-3)}
+
+/* ---- headings and prose ---- */
+h1,h2,h3,h4{font-family:var(--f-display);color:var(--ink);text-wrap:pretty;font-optical-sizing:auto}
+h1{font-size:var(--fs-h1);font-weight:900;letter-spacing:-.025em;line-height:.98;margin:0}
+h2{font-size:var(--fs-h2);font-weight:800;letter-spacing:-.02em;line-height:1.06;margin:0 0 var(--s-5);max-width:var(--measure)}
+h3{font-size:var(--fs-h3);font-weight:700;line-height:1.22;margin:0 0 var(--s-2);letter-spacing:-.01em}
+p{font-size:var(--fs-body);margin:0 0 20px;color:var(--ink-2);max-width:var(--measure)}
 p b,p strong{color:var(--ink);font-weight:600}
-a{color:var(--link)}
-.transition{font-family:var(--f-body);font-style:normal;font-weight:700;font-size:clamp(22px,2.7vw,32px);
-  line-height:1.2;letter-spacing:-.01em;color:var(--ink);margin:80px 0 0;max-width:26ch}
-.transition::before{content:"";display:block;width:34px;height:2px;background:var(--accent);margin-bottom:14px}
-@media (max-width:620px){ .transition{margin-top:56px} }
+.kicker,.stage{font-family:var(--f-mono);font-size:11.5px;font-weight:500;color:var(--accent);margin:0 0 var(--s-3);
+  letter-spacing:.2em;text-transform:uppercase}
 
-/* stat tiles */
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:34px 0 0}
-.tile{background:var(--surface-1);border:0;border-radius:6px;padding:22px 24px;box-shadow:none}
+/* hero: the one dark surface at the top. An Indigo band (the road at dusk) with the title, a Lemon
+   dashed centre line leaving the word "Line", and the road running off the page. */
+.hero{--band:var(--hms-indigo);--chart-bg:var(--band);position:relative;background:var(--band);color:var(--hms-parchment);
+  box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax -1px -100vmax);padding-block:var(--s-6) var(--s-6)}
+.hero .kicker{color:var(--hms-lemon);margin:0 0 var(--s-2)}
+.hero-top{display:flex;align-items:center;gap:var(--s-4);margin:0 0 var(--s-3)}
+.hero h1{font-size:clamp(40px,6.4vw,82px);font-weight:900;letter-spacing:-.025em;line-height:1;color:var(--hms-parchment);flex:none;text-wrap:balance}
+.hero h1 em{font-style:italic;font-weight:900;color:var(--hms-lemon)}
+.hero-road{flex:1;height:16px;min-width:48px;margin:.35em 0 0;
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 45%,transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 45%,transparent 100%);
+  border-block:1.5px solid color-mix(in srgb,var(--hms-parchment) 38%,transparent);
+  background:linear-gradient(90deg,var(--hms-lemon) 0 16px,transparent 16px 30px) center/30px 2px repeat-x}
+.lede{font-family:var(--f-display);font-weight:600;font-size:var(--fs-lede);line-height:1.38;max-width:none;margin:0;color:color-mix(in srgb,var(--hms-parchment) 88%,transparent)}
+.lede b{font-weight:900;color:var(--hms-parchment)}
+.byline{font-family:var(--f-mono);font-size:12.5px;color:color-mix(in srgb,var(--hms-parchment) 68%,transparent);margin:var(--s-3) 0 0}
+@media (max-width:620px){ .hero-top{flex-direction:column;align-items:stretch;gap:var(--s-3)} .hero-road{flex:none} }
+
+/* chapters: surfaces change with the story (parchment, white plate, creme wash); a ring marks each opening */
+section{padding-block:var(--s-8) var(--s-7)}
+section.plate,section.wash{--band:var(--surface-1);--chart-bg:var(--band);position:relative;background:var(--band);
+  box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax -1px -100vmax)}
+section.wash{--band:var(--accent-wash)}
+section.plate{padding-bottom:var(--s-7)}
+.stage{display:flex;align-items:center;gap:var(--s-2)}
+.stage::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent);background:var(--chart-bg,var(--page))}
+.transition{font-family:var(--f-body);font-weight:700;font-style:normal;font-size:clamp(22px,2.7vw,32px);
+  line-height:1.3;color:var(--ink);margin:var(--s-7) 0 0;max-width:30em}
+
+/* ---- stat tiles: figures on the page, not cards ---- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s-5);margin:var(--s-5) 0 0}
+.tile{border-top:1px solid var(--rule-strong);padding:var(--s-3) 0 0}
 .tile .n{font-family:var(--f-display);font-size:clamp(34px,4.6vw,48px);font-weight:900;
-  letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+  letter-spacing:-.03em;line-height:1;font-variant-numeric:lining-nums tabular-nums}
 .tile .n.hl{color:var(--accent)}
-.tile .l{font-size:13.5px;color:var(--ink-2);margin-top:12px;line-height:1.5}
-
+.tile .l{font-size:var(--fs-sm);color:var(--ink-2);margin-top:var(--s-2);line-height:1.5;max-width:none}
 
 /* ---- the road: an editorial companion to the trend line ---- */
-:root{--road-num-size:clamp(34px,5vw,56px)}
-.road-head{display:grid;grid-template-columns:var(--numw,auto) minmax(0,1fr);align-items:baseline;gap:4px 18px;margin:2px 0 4px}
-.road-num{white-space:nowrap;font-family:var(--f-display);font-weight:900;font-size:var(--road-num-size);line-height:1;
-  letter-spacing:-.035em;color:var(--pol-1-text);font-variant-numeric:tabular-nums;margin:0;max-width:none}
-.road-num small{font-size:.26em;font-weight:700;letter-spacing:0;margin-left:6px;color:var(--ink-2)}
-.road-cap{font-size:13.5px;color:var(--ink-3);margin:0;max-width:none;line-height:1.5}
+/* The mileage is the point of this figure, so it is set larger and heavier than any other
+   figure on the page. The unit stays small and quiet beside it. Both values sit in a column
+   sized to the widest number the figure can show (--numw, measured in road.js), so changing
+   the date never moves the caption next to it. */
+:root{--road-num-size:clamp(42px,6.2vw,72px);--road-unit-size:.2em}
+.road-head{display:grid;grid-template-columns:var(--numw,auto) minmax(0,1fr);align-items:baseline;gap:4px var(--s-5);margin:2px 0 6px}
+.road-num{white-space:nowrap;font-family:var(--f-display);font-weight:900;font-size:var(--road-num-size);line-height:.95;
+  letter-spacing:-.04em;color:var(--pol-1-text);font-variant-numeric:lining-nums tabular-nums;margin:0;max-width:none}
+.road-num small{font-family:var(--f-mono);font-size:var(--road-unit-size);font-weight:500;letter-spacing:.04em;
+  margin-left:8px;color:var(--ink-3)}
+.road-cap{font-size:var(--fs-sm);color:var(--ink-3);margin:0;max-width:none;line-height:1.5}
 .road-cap b{color:var(--ink-2)}
 .road-legend{margin:2px 0 6px}
-.road-row{display:grid;grid-template-columns:14px var(--numw,auto) minmax(0,1fr);align-items:baseline;gap:2px 14px;margin:0 0 10px}
-.road-sw{width:14px;height:14px;border-radius:3px;align-self:center}
+.road-row{display:grid;grid-template-columns:16px var(--numw,auto) minmax(0,1fr);align-items:baseline;gap:2px var(--s-4);margin:0 0 var(--s-3)}
+.road-sw{width:16px;height:16px;border-radius:3px;align-self:center}
 .road-head[hidden],.road-legend[hidden],.road-scale[hidden]{display:none}
-.road-row .n{font-family:var(--f-display);font-weight:900;font-size:var(--road-num-size);line-height:1;letter-spacing:-.035em;
-  font-variant-numeric:tabular-nums;margin:0;max-width:none;white-space:nowrap;min-height:var(--road-num-size)}
+.road-row .n{font-family:var(--f-display);font-weight:900;font-size:var(--road-num-size);line-height:.95;letter-spacing:-.04em;
+  font-variant-numeric:lining-nums tabular-nums;margin:0;max-width:none;white-space:nowrap;min-height:var(--road-num-size)}
 .road-row.avg .n{color:var(--pol-1-text)}
 .road-row.cty .n{color:var(--ink)}
-.road-row .n small{font-size:.26em;font-weight:700;letter-spacing:0;margin-left:5px;color:var(--ink-2)}
-.road-row .n.na{font-size:20px;font-weight:700;letter-spacing:0;color:var(--ink-3)}
-.road-scale{font-size:13px;color:var(--ink-3);margin:2px 0 6px;max-width:none}
+.road-row .n small{font-family:var(--f-mono);font-size:var(--road-unit-size);font-weight:500;letter-spacing:.04em;
+  margin-left:7px;color:var(--ink-3)}
+.road-row .n.na{font-family:var(--f-mono);font-size:17px;font-weight:500;letter-spacing:0;color:var(--ink-3);line-height:1.2}
+.road-scale{font-size:var(--fs-sm);color:var(--ink-3);margin:2px 0 6px;max-width:none}
 .road-svg{margin:4px 0 2px}
 .road-svg svg{display:block;width:100%;height:auto;overflow:visible}
 .road-ctl{margin:6px 0 0}
 @media (max-width:620px){
-  .road-head{gap:2px 12px;grid-template-columns:minmax(0,1fr)}
-  .road-row{gap:2px 12px;grid-template-columns:14px minmax(0,1fr)}
+  .road-head{gap:2px var(--s-3);grid-template-columns:minmax(0,1fr)}
+  .road-row{grid-template-columns:16px minmax(0,1fr)}
   .road-row .road-cap{grid-column:1/-1}
 }
 
-/* figures */
-figure{margin:38px 0 0;background:var(--surface-1);border:0;border-radius:6px;
-  padding:28px 30px 30px;box-shadow:none;min-width:0}
+/* ---- figures: the chart belongs to the narrative, so it sits on the page ---- */
+figure{margin:var(--s-7) 0 0;padding:0;min-width:0}
 figure svg{display:block;width:100%;height:auto;overflow:visible}
-figure svg text{font-family:var(--f-mono)}
-figure h3{max-width:none}
-figcaption,.note{font-size:13.5px;color:var(--ink-3);margin-top:16px;max-width:none;line-height:1.6}
+figure svg text{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+figure h3{max-width:var(--measure)}
+figcaption,.note{font-size:var(--fs-sm);color:var(--ink-3);margin-top:var(--s-4);max-width:var(--measure);line-height:1.6}
 .note b{color:var(--ink-2);font-weight:600}
-.fig-sub{font-size:14.5px;color:var(--ink-2);margin:0 0 16px;max-width:none}
-.summary{font-size:14.5px;color:var(--ink-2);background:var(--surface-2);border-left:3px solid var(--accent);
-  padding:10px 14px;margin:16px 0 0;max-width:none;border-radius:0 3px 3px 0}
-.flag{display:inline-block;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
-  border:1px solid var(--accent);color:var(--accent);padding:2px 8px;border-radius:2px;margin:0 0 12px}
-.legend{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin:0 0 12px;
-  font-size:13px;color:var(--ink-2);font-family:var(--f-mono)}
-.legend span,.legend label{display:flex;align-items:center;gap:8px}
+.fig-sub{font-size:var(--fs-md);color:var(--ink-2);margin:0 0 var(--s-4);max-width:var(--measure);line-height:1.55}
+.summary{font-size:var(--fs-md);color:var(--ink-2);background:var(--surface-2);
+  padding:var(--s-3) var(--s-4);margin:var(--s-4) 0 0;max-width:none;border-radius:var(--radius);font-variant-numeric:tabular-nums}
+.flag{display:inline-block;font-family:var(--f-mono);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;
+  border:1px solid var(--rule-strong);color:var(--ink-2);padding:2px 8px;border-radius:2px;margin:0 0 var(--s-2)}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);align-items:center;margin:0 0 var(--s-3);
+  font-family:var(--f-mono);font-size:13px;color:var(--ink-2)}
+.legend span,.legend label{display:flex;align-items:center;gap:var(--s-2)}
 .sw{width:13px;height:13px;border-radius:2px;display:inline-block;flex:none}
 .sw.line{height:3px;width:20px;border-radius:0}
 .sw.dot{border-radius:50%;width:10px;height:10px}
 .sw.ring{border-radius:50%;background:none;border:1.5px solid var(--ink);width:12px;height:12px}
 
-/* controls */
-.controls{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;margin:4px 0 16px}
+/* ---- controls: Crimson marks what is selected; fill and weight say it too ---- */
+.controls{display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s-5);align-items:flex-end;margin:var(--s-1) 0 var(--s-3)}
 .ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
-.ctl > .lab{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
-.seg button{font:inherit;font-size:13.5px;background:var(--surface-1);color:var(--ink-2);border:0;
-  border-right:1px solid var(--rule);padding:7px 12px;cursor:pointer;min-height:36px}
+.ctl > .lab{font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:var(--track);text-transform:uppercase;color:var(--ink-3)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--control);border-radius:var(--radius);overflow:hidden}
+.seg button{font:inherit;font-size:var(--fs-sm);background:var(--surface-1);color:var(--ink-2);border:0;
+  border-right:1px solid var(--control);padding:6px 12px;cursor:pointer;min-height:34px}
+.seg button:hover{background:var(--surface-2)}
 .seg button:last-child{border-right:0}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface-1)}
-button.plain{font:inherit;font-size:13.5px;background:var(--surface-1);color:var(--ink);border:1px solid var(--rule);
-  border-radius:4px;padding:7px 12px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:600}
+button.plain{font:inherit;font-size:var(--fs-sm);background:var(--surface-1);color:var(--ink);border:1px solid var(--control);
+  border-radius:var(--radius);padding:6px 12px;cursor:pointer;min-height:34px}
 button.plain:hover{border-color:var(--ink-3)}
 button.plain:disabled{color:var(--ink-3);cursor:default;opacity:.65}
-button.plain:disabled:hover{border-color:var(--rule)}
-input[type="search"],select{font:inherit;font-size:14px;background:var(--surface-1);color:var(--ink);
-  border:1px solid var(--rule);border-radius:4px;padding:7px 10px;min-height:36px;min-width:0;max-width:100%}
+button.plain:disabled:hover{border-color:var(--control)}
+input[type="search"],select{font:inherit;font-size:var(--fs-md);background:var(--surface-1);color:var(--ink);
+  border:1px solid var(--control);border-radius:var(--radius);padding:6px 10px;min-height:34px;min-width:0;max-width:100%}
 input[type="search"]{width:260px}
-.check{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2);cursor:pointer}
+.check{display:flex;align-items:center;gap:var(--s-2);font-size:var(--fs-sm);color:var(--ink-2);cursor:pointer}
 .check input{width:16px;height:16px;accent-color:var(--accent)}
-.tiers{display:flex;flex-wrap:wrap;gap:6px 16px}
+.tiers{display:flex;flex-wrap:wrap;gap:6px var(--s-4)}
 .check.static{cursor:default}
 .check.static .sw{margin-left:4px}
 
-
-/* reading guide above a chart; methodology in a collapsible "About the Data" below it */
-.howto{font-size:14.5px;color:var(--ink-2);margin:0 0 14px;max-width:none;line-height:1.55}
-.howto b:first-child{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--ink-3);font-weight:400;margin-right:6px}
-details.about .note{margin-top:10px}
+/* reading guide above a chart; methodology in a collapsible "About the data" below it */
+.howto{font-size:var(--fs-md);color:var(--ink-2);margin:0 0 var(--s-3);max-width:var(--measure);line-height:1.5}
+.howto b:first-child{font-family:var(--f-mono);font-size:11px;letter-spacing:var(--track);text-transform:uppercase;
+  color:var(--ink-3);font-weight:500;margin-right:var(--s-2)}
+details.about .note{margin-top:var(--s-2)}
 
 /* loading / failure states */
-.status{font-family:var(--f-mono);font-size:13px;color:var(--ink-3);padding:28px 0;text-align:center}
-.status.err,.err{background:var(--accent);color:#fff;padding:12px 16px;border-radius:3px;font-size:14px;text-align:left}
-.banner{position:sticky;top:58px;z-index:30;background:var(--accent);color:#fff;font-size:14px;padding:10px 26px;text-align:center}
+.status{font-family:var(--f-mono);font-size:13px;color:var(--ink-3);padding:var(--s-5) 0;text-align:center}
+.status.err,.err{background:var(--accent);color:var(--on-accent);padding:var(--s-3) var(--s-4);border-radius:var(--radius);font-size:var(--fs-md);text-align:left}
+.banner{position:sticky;top:var(--nav-h);z-index:30;background:var(--accent);color:var(--on-accent);font-size:var(--fs-md);padding:var(--s-2) var(--s-5);text-align:center}
 .banner[hidden]{display:none}
 
 /* county explorer layout */
-.explorer{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+.explorer{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--s-5);align-items:start}
 .panel{min-width:0}
-
 .panel h4{font-family:var(--f-body);font-size:14px;font-weight:600;margin:0 0 4px;color:var(--ink)}
-.counts{font-size:13.5px;color:var(--ink-2);margin:0 0 6px;max-width:none}
+.counts{font-size:var(--fs-sm);color:var(--ink-2);margin:0 0 6px;max-width:none;font-variant-numeric:tabular-nums}
 .counts b{color:var(--ink)}
 .matrix{display:grid;grid-template-columns:auto auto repeat(3,64px);grid-template-rows:repeat(3,34px) auto auto;gap:3px;align-items:center;justify-content:start;
-  font-family:var(--f-mono);font-size:11.5px;color:var(--ink-2);margin-top:6px}
+  font-family:var(--f-mono);font-size:11.5px;color:var(--ink-2);margin-top:6px;font-variant-numeric:tabular-nums}
 .matrix .cell{height:34px;border:0;border-radius:2px;font:inherit;font-weight:600;cursor:pointer;
   display:flex;align-items:center;justify-content:center;padding:0}
 .matrix .cell[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:1px}
 .matrix .rl{text-align:right;padding-right:6px}
 .matrix .cl{text-align:center;line-height:1.2;padding-top:4px}
 .matrix .ay{grid-column:1;grid-row:1 / -1;white-space:nowrap;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;
-  line-height:1.15;font-size:10.5px;color:var(--ink-3);padding:0 4px 0 0}
+  line-height:1.15;font-size:var(--fs-xs);color:var(--ink-3);padding:0 4px 0 0}
 .matrix .sp{grid-column:2;grid-row:4}
-.matrix .ax{grid-column:2 / -1;grid-row:5;white-space:nowrap;text-align:center;font-size:10.5px;line-height:1.15;color:var(--ink-2);padding-top:4px}
-.details{background:var(--surface-2);border-radius:4px;padding:14px 16px;margin-top:16px;font-size:14px}
-.details h4{font-family:var(--f-display);font-size:18px;margin:0 0 8px}
+.matrix .ax{grid-column:2 / -1;grid-row:5;white-space:nowrap;text-align:center;font-size:var(--fs-xs);line-height:1.15;color:var(--ink-2);padding-top:4px}
+.details{background:var(--surface-2);border-radius:var(--radius);padding:var(--s-3) var(--s-4);margin-top:var(--s-4);font-size:var(--fs-md)}
+.details h4{font-family:var(--f-display);font-size:19px;font-weight:700;margin:0 0 var(--s-2)}
 .details .big-n{font-family:var(--f-display);font-size:30px;font-weight:900;line-height:1.05;
-  letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
-.details .cue{font-size:13px;color:var(--ink-3);margin:10px 0 0;line-height:1.5}
-.details dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}
-.details dt{color:var(--ink-3);font-size:13px}
-.details dd{margin:0;font-family:var(--f-mono);font-size:13.5px;color:var(--ink)}
+  letter-spacing:-.02em;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.details .cue{font-size:var(--fs-sm);color:var(--ink-3);margin:var(--s-3) 0 0;line-height:1.5}
+.details dl{display:grid;grid-template-columns:auto 1fr;gap:4px var(--s-4);margin:0}
+.details dt{color:var(--ink-3);font-size:var(--fs-sm)}
+.details dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink)}
 .missing{fill:url(#hatch)}
 
-/* catchment: the map is the figure. The panel is a narrow, borderless column
-   beside it rather than a second card, so nothing competes with the geography. */
-.catch{display:grid;grid-template-columns:minmax(0,2.9fr) minmax(0,1fr);gap:26px;align-items:start;margin:6px 0 0}
+/* catchment: the map is the figure; the panel is a narrow, borderless column beside it */
+.catch{display:grid;grid-template-columns:minmax(0,2.9fr) minmax(0,1fr);gap:var(--s-5);align-items:start;margin:var(--s-2) 0 0}
 .catch .chart{min-width:0}
-.jpanel{min-width:0;border-left:1px solid var(--rule);padding-left:20px}
-.jpanel h4{font-family:var(--f-display);font-size:22px;font-weight:800;margin:0 0 2px;letter-spacing:-.01em}
+.jpanel{min-width:0;border-left:1px solid var(--rule);padding-left:var(--s-4)}
+.jpanel h4{font-family:var(--f-display);font-size:23px;font-weight:800;margin:0 0 var(--s-2);letter-spacing:-.015em}
 .jpanel .big-n{font-family:var(--f-display);font-weight:900;font-size:34px;line-height:1.05;
-  letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
-.jpanel .sub{font-size:var(--caption);color:var(--ink-3);margin:2px 0 0;line-height:1.45}
-.jpanel .hint{font-size:var(--caption);color:var(--ink-3);margin:14px 0 0;line-height:1.45}
-.jpanel .lead{font-family:var(--f-mono);font-size:var(--label);letter-spacing:var(--track);text-transform:uppercase;
-  color:var(--ink-3);margin:16px 0 6px}
-/* destination list: name, figure, and a bar that is the same quantity the band encodes */
+  letter-spacing:-.03em;font-variant-numeric:lining-nums tabular-nums;color:var(--ink)}
+.jpanel .sub{font-size:var(--fs-sm);color:var(--ink-3);margin:2px 0 0;line-height:1.45}
+.jpanel .hint{font-size:var(--fs-sm);color:var(--ink-3);margin:var(--s-3) 0 0;line-height:1.45}
+.jpanel .lead{font-family:var(--f-mono);font-size:var(--label);font-weight:500;letter-spacing:var(--track);
+  text-transform:uppercase;color:var(--ink-3);margin:var(--s-3) 0 6px}
 ol.dests{list-style:none;margin:0;padding:0}
-ol.dests li{margin:0 0 10px}
+ol.dests li{margin:0 0 var(--s-2)}
 ol.dests button{display:block;width:100%;text-align:left;background:none;border:0;padding:3px 0;
-  font:inherit;color:inherit;cursor:pointer;border-radius:3px}
+  font:inherit;color:inherit;cursor:pointer;border-radius:var(--radius)}
 ol.dests button:hover .d,ol.dests button[aria-pressed="true"] .d{color:var(--ink)}
-ol.dests .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-ol.dests .d{font-size:14px;font-weight:600;color:var(--ink-2)}
-ol.dests .n{font-size:var(--caption);font-variant-numeric:tabular-nums;color:var(--ink-3);flex:none}
+ol.dests .d{font-size:14.5px;font-weight:600;color:var(--ink-2)}
+ol.dests .n{font-size:var(--fs-sm);font-variant-numeric:tabular-nums;color:var(--ink-3);flex:none}
 ol.dests .bar{height:4px;border-radius:2px;background:var(--surface-2);margin-top:4px;overflow:hidden}
 ol.dests .bar i{display:block;height:100%;background:var(--conn)}
-ol.dests button[aria-pressed="true"] .bar i{background:var(--pol-7)}
-ol.dests small{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
-/* the traced journey reads inside the panel, not as another paragraph */
-.jroute{margin:0 0 12px;padding:12px 14px;background:var(--surface-2);border-radius:5px}
-.jroute .od{font-size:14px;font-weight:600;color:var(--ink);line-height:1.35}
-.jroute .od .ar{color:var(--conn);margin:0 5px}
-.jroute .big-n{font-size:28px;margin-top:4px}
-.catch-foot{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:baseline;margin:14px 0 0}
+.catch-foot{display:flex;flex-wrap:wrap;gap:6px var(--s-5);align-items:baseline;margin:var(--s-3) 0 0}
 .catch-foot .legend{margin:0}
 .catch-foot .note{margin:0;flex:1 1 320px;min-width:0}
-/* an inline text button, so "show all" does not become another chrome control */
 button.linkish{font:inherit;font-size:inherit;background:none;border:0;padding:0;cursor:pointer;
-  color:var(--conn);text-decoration:underline;text-underline-offset:2px}
+  color:var(--link);text-decoration:underline;text-underline-offset:2px}
 button.linkish:hover{color:var(--ink)}
-.jpanel details.more > summary{padding:10px 0 4px}
-.jpanel table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+/* the two disclosures in the panel are controls, not headings: they stay at caption size */
+.jpanel details.more > summary{padding:var(--s-2) 0 4px;font-size:var(--fs-sm);color:var(--ink-2);cursor:pointer}
+.jpanel details.more > summary:hover{color:var(--ink)}
+.jpanel details.more{margin-top:var(--s-1)}
+.jpanel table{width:100%;border-collapse:collapse;font-size:var(--fs-sm);margin-top:4px}
 .jpanel td{padding:5px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2)}
 .jpanel td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
 
-/* featured states: three verified examples, then the way back */
-.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:14px 0 2px}
-.pick-hint{font-size:var(--caption);color:var(--ink-3);margin-right:2px}
-.chip{font:inherit;font-size:var(--meta);font-weight:600;background:var(--surface-2);color:var(--ink-2);
-  border:1px solid var(--rule);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:34px}
+/* featured states */
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-2);margin:var(--s-3) 0 var(--s-1)}
+.pick-hint{font-size:var(--fs-sm);color:var(--ink-3);margin-right:var(--s-1)}
+.chip{font:inherit;font-size:var(--fs-sm);font-weight:500;background:var(--surface-1);color:var(--ink-2);
+  border:1px solid var(--control);border-radius:999px;padding:5px 14px;cursor:pointer;min-height:32px}
 .chip:hover{border-color:var(--ink-3);color:var(--ink)}
-.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface-1)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .chip.ghost{background:none}
 .chip:disabled{opacity:.45;cursor:default}
-.chip:disabled:hover{border-color:var(--rule);color:var(--ink-2)}
+.chip:disabled:hover{border-color:var(--control);color:var(--ink-2)}
 
-/* pull quote / message */
-.msg{background:var(--ink);color:var(--page);border-radius:4px;padding:44px 44px;margin:8px 0 0}
+/* the key finding: Indigo, Lemon emphasis, and a dashed state line crossing the panel */
+.msg{background:var(--hms-indigo);color:var(--hms-parchment);border-radius:var(--radius);padding:var(--s-6);margin:var(--s-3) 0 0}
 .msg .big{font-family:var(--f-display);font-size:clamp(26px,3.8vw,42px);font-weight:800;
-  line-height:1.16;letter-spacing:-.02em;margin:0 0 20px;max-width:none;color:var(--page)}
-.msg .big em{font-style:normal;color:var(--spot)}
-.msg p{color:var(--page);opacity:.85;margin:0}
+  line-height:1.16;letter-spacing:-.02em;margin:0 0 var(--s-4);padding-bottom:var(--s-4);max-width:none;color:var(--hms-parchment);
+  border-bottom:2px dashed color-mix(in srgb,var(--hms-lemon) 55%,transparent)}
+.msg .big em{font-style:normal;color:var(--hms-lemon);font-weight:600}
+.msg p{color:color-mix(in srgb,var(--hms-parchment) 88%,transparent);margin:0}
 
-ul.take{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:22px;max-width:none;font-size:var(--body)}
-ul.take li{display:grid;grid-template-columns:38px 1fr;gap:14px;color:var(--ink-2)}
-ul.take .num{font-family:var(--f-mono);font-size:13px;color:var(--accent);font-weight:500;padding-top:4px}
+ul.take{list-style:none;padding:0;margin:var(--s-5) 0 0;display:grid;gap:var(--s-4);max-width:var(--measure);font-size:var(--fs-body)}
+ul.take li{display:grid;grid-template-columns:34px 1fr;gap:var(--s-3);color:var(--ink-2)}
+ul.take .num{font-family:var(--f-mono);font-size:13px;color:var(--accent);font-weight:500;padding-top:5px;font-variant-numeric:lining-nums tabular-nums}
 ul.take b{color:var(--ink);font-weight:600}
-ul.take .ev{display:block;font-size:14px;color:var(--ink-3);margin-top:4px}
+ul.take .ev{display:block;font-size:var(--fs-md);color:var(--ink-3);margin-top:4px}
 
 /* tables */
-details.data{margin-top:14px;font-size:14px}
-details.data summary{cursor:pointer;font-family:var(--f-mono);font-size:12.5px;color:var(--ink-2)}
-table.src,table.dt{width:100%;border-collapse:collapse;font-size:14px}
-table.dt{font-size:13px;margin-top:8px}
-table.src th,table.dt th{text-align:left;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--ink-3);font-weight:400;padding:0 12px 8px 0;border-bottom:1px solid var(--rule)}
-table.src td,table.dt td{padding:8px 12px 8px 0;border-bottom:1px solid var(--rule);color:var(--ink-2);vertical-align:top}
+details.data{margin-top:var(--s-3);font-size:var(--fs-md)}
+details.data summary{cursor:pointer;font-family:var(--f-mono);font-size:12.5px;font-weight:400;color:var(--ink-2)}
+table.src,table.dt{width:100%;border-collapse:collapse;font-size:var(--fs-md);font-variant-numeric:tabular-nums}
+table.dt{font-size:var(--fs-sm);margin-top:var(--s-2)}
+table.src th,table.dt th{text-align:left;font-family:var(--f-mono);font-size:10.5px;font-weight:500;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-3);padding:0 var(--s-3) var(--s-2) 0;border-bottom:1px solid var(--rule-strong)}
+table.src td,table.dt td{padding:var(--s-2) var(--s-3) var(--s-2) 0;border-bottom:1px solid var(--rule);color:var(--ink-2);vertical-align:top}
 table.dt td.n,table.dt th.n{text-align:right;font-family:var(--f-mono)}
 table.src td:first-child{color:var(--ink);font-weight:600}
 .tblwrap{overflow-x:auto}
 
 #tip{position:fixed;pointer-events:none;opacity:0;transition:opacity .09s;z-index:60;
-  background:var(--ink);color:var(--page);border-radius:3px;padding:10px 12px;font-size:13px;
-  line-height:1.5;max-width:280px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+  background:var(--tip-bg);color:var(--tip-fg);border-radius:var(--radius);padding:var(--s-3);font-size:var(--fs-sm);
+  line-height:1.5;max-width:280px;box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
 #tip .t{font-family:var(--f-display);font-weight:700;margin-bottom:5px;font-size:14px}
-#tip .k{color:color-mix(in srgb,var(--page) 72%,var(--ink));font-family:var(--f-mono);font-size:11px}
-footer{padding-block:48px 80px;font-size:13.5px;color:var(--ink-3);border-top:1px solid var(--rule)}
+#tip .k{color:color-mix(in srgb,var(--tip-fg) 75%,var(--tip-bg));font-family:var(--f-mono);font-size:11px}
+footer{padding-block:var(--s-7) var(--s-8);margin-top:var(--s-6);font-size:var(--fs-sm);color:var(--ink-3);border-top:1px solid var(--rule);max-width:none}
 footer a{color:var(--ink-2)}
 
 @media (max-width:900px){
   .explorer,.catch{grid-template-columns:1fr}
-  .jpanel{border-left:0;border-top:1px solid var(--rule);padding-left:0;padding-top:16px}
+  .jpanel{border-left:0;border-top:1px solid var(--rule);padding-left:0;padding-top:var(--s-4)}
 }
 @media (max-width:620px){
-  .wrap{padding-inline:16px}
-  nav .wrap{gap:12px}
+  .wrap{padding-inline:var(--s-4)}
+  nav .wrap{gap:var(--s-3)}
   nav .brand{font-size:16px;white-space:nowrap}
-  nav a.lnk{font-size:12px;white-space:nowrap}
-  nav a.lnk + a.lnk{margin-left:10px}
-  .theme-toggle{margin-left:10px;padding:6px 9px}
+  nav a.lnk{font-size:12.5px;white-space:nowrap}
+  nav a.lnk + a.lnk{margin-left:var(--s-3)}
+  .theme-toggle{margin-left:var(--s-3);padding:4px 9px}
   .theme-toggle .tt-label{display:none}
-  h3{font-size:20px}
-  .msg{padding:28px 20px}
-  figure{padding:20px 16px 22px}
-  .hero{padding-block:56px 36px}
+  .msg{padding:var(--s-5) var(--s-4)}
+  .hero{padding-block:var(--s-6) var(--s-5)}
+  section{padding-block:var(--s-7) var(--s-5)}
   input[type="search"]{width:100%}
   .ctl{width:100%}
-  .compare .arrow{padding-bottom:14px}
-  .banner{padding:10px 16px}
+  .banner{padding:var(--s-2) var(--s-4)}
 }
 
-/* ---- sticky section rail (wide screens only; the top nav covers narrow ones) ---- */
+/* ---- chapter rail (wide screens; the top bar covers narrow ones): contents, not a docs sidebar ---- */
 .railnav{display:none}
 @media (min-width:1120px){
-  body{padding-left:208px}
-  .railnav{display:block;position:fixed;left:0;top:0;width:208px;height:100vh;z-index:50;
-    border-right:1px solid var(--rule);background:var(--surface-2);
-    padding:26px 16px 26px 22px;overflow-y:auto}
-  .railnav .rl{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
-    color:var(--ink-3);margin:0 0 14px}
+  body{padding-left:var(--rail-w)}
+  .railnav{display:block;position:fixed;left:0;top:0;width:var(--rail-w);height:100vh;z-index:50;
+    padding:var(--s-6) var(--s-4) var(--s-5) var(--s-5);overflow-y:auto}
+  .railnav .rl{font-family:var(--f-mono);font-style:normal;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin:0 0 var(--s-4)}
   .railnav ol{list-style:none;margin:0;padding:0;counter-reset:r}
-  .railnav li{counter-increment:r;margin:0 0 2px}
-  .railnav a{display:flex;gap:9px;align-items:baseline;text-decoration:none;color:var(--ink-2);
-    font-size:13.5px;line-height:1.35;padding:7px 9px 7px 8px;border-radius:3px;
-    border-left:2px solid transparent}
-  .railnav a::before{content:counter(r,decimal-leading-zero);font-family:var(--f-mono);font-size:10.5px;
-    color:var(--ink-3);flex:none}
-  .railnav a:hover{background:var(--surface-1);color:var(--ink)}
-  .railnav a[aria-current="true"]{color:var(--ink);font-weight:600;border-left-color:var(--accent);
-    background:var(--surface-1)}
+  .railnav li{counter-increment:r;margin:0 0 var(--s-1)}
+  .railnav a{display:flex;gap:10px;align-items:baseline;text-decoration:none;color:var(--ink-3);
+    font-size:var(--fs-sm);line-height:1.35;padding:5px 0}
+  .railnav a::before{content:counter(r);font-family:var(--f-mono);font-size:11px;
+    color:var(--ink-3);flex:none;width:1ch;font-variant-numeric:lining-nums tabular-nums}
+  .railnav a:hover{color:var(--ink)}
+  .railnav a[aria-current="true"]{color:var(--accent);font-weight:600}
   .railnav a[aria-current="true"]::before{color:var(--accent)}
-  .railnav .foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--rule);
-    font-size:12.5px}
-  .railnav .foot a{padding-left:0;border-left:0}
+  .railnav .foot{margin:var(--s-5) 0 0;font-size:var(--fs-sm);max-width:none}
+  .railnav .foot a{padding-left:0;color:var(--ink-3);text-decoration:underline}
   .railnav .foot a::before{content:none}
 }
 @media (prefers-reduced-motion:no-preference){ html{scroll-behavior:smooth} }
+.lead-in{margin-top:var(--s-6)}
+section,header.hero{scroll-margin-top:var(--nav-h)}
+input,button,select,textarea{font-family:inherit}
+
+/* county search: a labelled tool, not a bare form */
+.finder{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3) var(--s-5);background:var(--accent-wash);
+  border-radius:var(--radius);padding:var(--s-4) var(--s-5);margin:0 0 var(--s-5)}
+.finder-copy{flex:1 1 240px}
+.finder h3{margin:0 0 2px;font-size:var(--fs-h3)}
+.finder-copy p{margin:0;font-size:var(--fs-sm);color:var(--ink-2)}
+.finder .controls{margin:0;gap:var(--s-2);flex-wrap:nowrap;align-items:center}
+.finder .ctl > .lab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.field{position:relative;display:block}
+.field svg{position:absolute;left:12px;top:50%;margin-top:-9px;color:var(--accent);pointer-events:none}
+.field input[type="search"]{width:min(320px,70vw);min-height:46px;padding:8px 12px 8px 40px;font-size:var(--fs-body);
+  border:1.5px solid var(--control);border-radius:999px;background:var(--surface-1)}
+.field input[type="search"]:focus{border-color:var(--accent)}
+.finder button.plain{border-radius:999px;min-height:46px;padding:8px 18px;background:none;font-weight:500}
+.finder .status:empty{display:none}
+.finder .status,.finder .counts{flex-basis:100%;margin:0;padding:0;text-align:left}
+.finder .counts{font-size:var(--fs-md);color:var(--ink)}
+@media (max-width:620px){ .finder{padding:var(--s-4)} .finder .controls{flex-wrap:wrap;width:100%} .finder .ctl:first-child{flex:1 1 200px} .field input[type="search"]{width:100%} }
+
+/* ---- the journey rail: chapters are stops on one line; the line fills as you read ---- */
+.railnav ol{position:relative}
+.nav-progress{display:none}
+@media (max-width:1119px){
+  nav{position:sticky}
+  nav::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:calc(var(--sp,0) * 100%);background:var(--accent)}
+}
+@media (min-width:1120px){
+  .railnav{background:var(--page)}
+  .railnav ol{padding-left:26px;--fill:0px}
+  .railnav ol::before{content:"";position:absolute;left:5px;top:var(--t0,17px);height:var(--th,100px);border-left:2px dashed var(--control)}
+  .railnav ol::after{content:"";position:absolute;left:5px;top:var(--t0,17px);width:2px;height:var(--fill);background:var(--accent)}
+  .railnav li{position:relative}
+  .railnav a{display:block;padding:5px 0 9px}
+  .railnav a::before{content:counter(r,decimal-leading-zero);display:block;position:static;font-family:var(--f-mono);
+    font-size:10.5px;font-weight:500;color:var(--ink-3);width:auto;margin:0 0 1px;letter-spacing:.14em}
+  .railnav a::after{content:"";position:absolute;left:-26px;top:7px;width:12px;height:12px;border-radius:50%;
+    background:var(--page);border:2px solid var(--control);z-index:1}
+  .railnav li.done a::after{border-color:var(--accent)}
+  .railnav a[aria-current="true"]::after{background:var(--accent);border-color:var(--accent);outline:3px solid color-mix(in srgb,var(--accent) 28%,transparent)}
+  .railnav a[aria-current="true"]::before{color:var(--accent)}
+  /* A chapter name occupies the same box whether or not it is the chapter you are reading:
+     one line, never wrapped, so the heavier active weight cannot push it onto a second line
+     and shift the markers below it. The ellipsis is a guard for a future longer name. */
+  .railnav a{font-size:14px;line-height:1.32;font-weight:500;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .railnav .foot a{white-space:normal;overflow:visible}
+  .railnav .rl{font-size:var(--fs-md);margin:0 0 var(--s-5)}
+  .railnav .foot{padding-left:26px}
+}
+.hero > h1{margin:0 0 var(--s-3)}
+@media (max-width:620px){ .finder .ctl:last-child{width:auto} .finder .controls{flex-wrap:nowrap} .finder .ctl:first-child{flex:1 1 auto;min-width:0} }
+
+/* ---- polish ---- */
+section#distance{padding-top:var(--s-6)}
+#distance h2{margin-bottom:var(--s-3)}
+#distance > p{margin-bottom:var(--s-3)}
+/* county finder: quieter, shorter */
+.finder{background:color-mix(in srgb,var(--accent-wash) 62%,var(--page));padding:var(--s-3) var(--s-4);margin:0 0 var(--s-4);gap:var(--s-2) var(--s-4)}
+.finder h3{font-size:17px;margin:0}
+.finder-copy p{font-size:var(--fs-xs);line-height:1.4}
+.field input[type="search"]{min-height:40px;padding:6px 12px 6px 38px;font-size:var(--fs-md)}
+.field svg{left:11px;margin-top:-8px;width:16px;height:16px}
+.finder button.plain{min-height:40px;padding:6px 16px}
+.finder .counts{font-size:var(--fs-sm)}
+@media (min-width:1120px){
+  /* sidebar: a warm neutral, one step off the page, so the story column reads as the main surface */
+  .railnav{background:var(--rail-bg);border-right:1px solid var(--rule)}
+  .railnav li{margin:0 0 var(--s-1)}
+  .railnav a{padding:6px 0 10px}
+  .railnav ol::before{left:5px}
+  .railnav a::after{width:10px;height:10px;left:-25px;top:8px;background:var(--rail-bg)}
+  .railnav a[aria-current="true"]::after{transform:scale(1.35);outline-width:2px}
+  .railnav a[aria-current="true"]{font-weight:700;color:var(--ink)}
+  .railnav a[aria-current="true"]::before{color:var(--accent)}
+  .railnav .rl{margin:0 0 var(--s-4)}
+}
+@media (max-width:480px){
+  nav .wrap{gap:var(--s-2)}
+  nav .brand{font-size:15px}
+  nav a.lnk{font-size:12px}
+  nav a.lnk + a.lnk{margin-left:var(--s-2)}
+  .theme-toggle{margin-left:var(--s-2);padding:4px 8px;min-width:34px;justify-content:center}
+}
+#distance > p{font-size:var(--fs-md);line-height:1.5;max-width:none}
+#fig-road{margin-top:var(--s-4)}
+
+/* ---- composition: less before the charts; the distance and the date lead ---- */
+.fig-sub.lead{font-size:var(--fs-sm);line-height:1.5;color:var(--ink-2);margin:0 0 var(--s-2);max-width:none}
+#distance h2{margin-bottom:var(--s-2)}
+#fig-road{margin-top:var(--s-3)}
+.road-head .road-cap,.road-row .road-cap{font-size:var(--fs-sm);line-height:1.4;color:var(--ink-3)}
+.road-cap b{display:block;font-family:var(--f-display);font-size:clamp(21px,2.3vw,28px);font-weight:800;letter-spacing:-.015em;color:var(--ink);line-height:1.12;margin-bottom:3px}
+#fig-road .finder{margin:var(--s-4) 0 0}
+#fig-trend{margin-top:var(--s-7)}
+#fig-trend h3{margin-bottom:var(--s-1)}
+#fig-trend .fig-sub{font-size:var(--fs-sm);margin-bottom:var(--s-2)}
+#fig-trend #trend-fixed{margin:0 0 var(--s-1)}
+#fig-trend .tools{margin:var(--s-2) 0 0;gap:var(--s-2) var(--s-4);align-items:center}
+#fig-trend .tools .seg button{font-size:var(--fs-xs);padding:4px 10px;min-height:30px}
+#fig-trend .tools .lab{display:none}
+#fig-trend details.more > summary{font-family:var(--f-mono);color:var(--ink-3);font-weight:400;font-size:11.5px}
+@media (min-width:1120px){ .railnav{padding-top:var(--s-7)} }
+.hero .lede{text-wrap:pretty}
+
+/* ---- editorial refinements ---- */
+/* hero: the history reads as a sentence; the finding gets its own typographic moment */
+.hero .lede{margin:0;max-width:none}
+
+/* chapter lead: one quiet line; the caveats sit under the road */
+.fig-sub.lead{font-size:var(--fs-sm);color:var(--ink-3);margin:0 0 var(--s-1)}
+#fig-road .note{margin-top:var(--s-2)}
+#fig-road .counts{margin:var(--s-2) 0 0;font-size:var(--fs-md);color:var(--ink)}
+#fig-road .status:empty{display:none}
+
+/* county search shares the row with the distance and date (wide screens); below that it stacks above the road */
+#fig-road{position:relative}
+#fig-road .finder{margin:0 0 var(--s-3);padding:var(--s-2) var(--s-3);gap:var(--s-1) var(--s-3);flex-wrap:nowrap}
+#fig-road .finder-copy{flex:none}
+#fig-road .finder h3{font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:var(--track);text-transform:uppercase;color:var(--ink-3)}
+@media (min-width:1000px){
+  #fig-road .finder{position:absolute;top:0;right:0;z-index:2;margin:0;flex-direction:column;align-items:flex-start;gap:4px;width:360px}
+  #fig-road .finder .controls{width:100%}
+  #fig-road .finder .ctl:first-child{flex:1}
+  #fig-road .field input[type="search"]{width:100%}
+  #road .road-head,#road .road-legend{padding-right:384px}
+}
+@media (max-width:999px){ #fig-road .finder{flex-wrap:wrap} }
+
+/* sidebar label */
+.railnav .rl{font-family:var(--f-mono);font-style:normal;font-size:10.5px;font-weight:500;color:var(--ink-3);letter-spacing:.16em;text-transform:uppercase;margin:0 0 var(--s-4)}
+@media (min-width:1120px){ .railnav{padding-top:var(--s-6)} .railnav .rl{padding-left:26px;margin-bottom:var(--s-3)} }
+.hero-meta{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s-1) var(--s-5);margin:0 0 var(--s-2)}
+.hero-meta .kicker,.hero-meta .byline{margin:0}
+.hero .lede{font-size:clamp(20px,1.9vw,24px)}
+
+/* ---- narrative: each transition carries its own small line (a ruler, a crossing, a gap, a boundary) ---- */
+.tr{display:flex;align-items:center;gap:var(--s-4);margin:var(--s-7) 0 0}
+.tr p{margin:0;font-family:var(--f-display);font-style:italic;font-weight:700;font-size:clamp(20px,2.2vw,27px);line-height:1.22;letter-spacing:-.015em;color:var(--ink);max-width:36em}
+.tr h3{margin:0;font-size:clamp(22px,2.4vw,30px);font-weight:800;letter-spacing:-.02em;flex:none}
+.tr svg{flex:none}
+.g-ruler{flex:none;width:96px;height:18px;
+  background:repeating-linear-gradient(90deg,var(--ink-3) 0 1.5px,transparent 1.5px 8px) 0 100%/100% 8px no-repeat,
+             repeating-linear-gradient(90deg,var(--ink) 0 1.5px,transparent 1.5px 40px) 0 100%/100% 18px no-repeat,
+             linear-gradient(var(--ink),var(--ink)) 0 100%/100% 1.5px no-repeat}
+.g-gap{display:block;flex:1;height:3px;min-width:60px;max-width:480px;
+  background:linear-gradient(90deg,var(--accent) 0 38%,transparent 38% 52%,var(--accent) 52% 100%)}
+/* conclusion: the pale wash runs the whole story column, and so does everything on it.
+   No narrower measure here than in the sections above, so the chapter does not read as an
+   indented afterthought with an empty right margin. */
+.synth{font-family:var(--f-display);font-weight:600;font-size:clamp(21px,2.4vw,29px);line-height:1.3;letter-spacing:-.012em;color:var(--ink);margin:0 0 var(--s-6);max-width:none}
+ul.lines3{list-style:none;margin:0 0 var(--s-6);padding:0;display:grid;gap:var(--s-4);max-width:none}
+ul.lines3 li{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:var(--s-5);color:var(--ink-2);font-size:var(--fs-body);max-width:none}
+ul.lines3 li > svg,ul.lines3 li > .g-gap{justify-self:start;width:64px;min-width:0}
+ul.lines3 b{color:var(--ink);font-weight:600}
+.caveat{font-size:var(--fs-md);color:var(--ink-2);max-width:none;margin:0}
+section.wash h2,section.wash p,section.wash li{max-width:none}
+section#planning{padding-bottom:var(--s-7)}
+footer{margin-top:0}
+@media (max-width:620px){ .tr{align-items:flex-start;flex-direction:column;gap:var(--s-2)} ul.lines3 li{grid-template-columns:64px 1fr;gap:var(--s-3)} }
+
+/* ---- county explorer: one compact toolbar, a matrix that works as a control ---- */
+.exp-tools{display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s-5);align-items:flex-end;margin:var(--s-2) 0 var(--s-3)}
+.exp-tools .ctl > .lab{font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:var(--track);text-transform:uppercase;color:var(--ink-3)}
+.exp-tools .field input[type="search"]{width:min(250px,70vw);min-height:38px;padding:5px 12px 5px 38px;font-size:var(--fs-md)}
+.exp-tools .field svg{left:11px;margin-top:-8px;width:16px;height:16px}
+.exp-tools button.plain{min-height:38px;border-radius:999px;padding:5px 16px}
+#county-counts{margin:0 0 var(--s-2)}
+
+.matrix{grid-template-columns:auto auto repeat(3,minmax(64px,84px));grid-template-rows:repeat(3,50px) auto auto;gap:4px;margin-top:var(--s-3);font-size:var(--fs-xs)}
+.matrix .cell{height:50px;flex-direction:column;gap:0;line-height:1.15;border-radius:3px;cursor:pointer;transition:none}
+.matrix .cell .n{font-size:15px;font-weight:700}
+.matrix .cell .p{font-size:11px;font-weight:500;opacity:.9}
+.matrix .cell:hover{outline:2px solid var(--ink-3);outline-offset:1px}
+.matrix .cell[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+.matrix:has(.cell[aria-pressed="true"]) .cell[aria-pressed="false"]{opacity:.5}
+.matrix:has(.cell[aria-pressed="true"]) .cell[aria-pressed="false"]:hover{opacity:1}
+.matrix .rl{font-size:var(--fs-xs);color:var(--ink-2)}
+.matrix .cl{font-size:var(--fs-xs);color:var(--ink-2)}
+/* The two axis titles are set in the label face like every other label, but without tracking
+   and a step smaller: the vertical one has only the height of the grid to run in. */
+.matrix .ay,.matrix .ax{font-family:var(--f-mono);font-size:10.5px;font-weight:500;letter-spacing:0;color:var(--ink-2)}
+.matrix .ay{line-height:1.25}
+.selnote{margin:var(--s-3) 0 0;font-size:var(--fs-md);line-height:1.45;color:var(--ink);max-width:36em;min-height:2.9em}
+.selnote .lbl{font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:var(--track);text-transform:uppercase;color:var(--ink-3);margin-right:6px}
+.selnote b{font-weight:700}
+@media (max-width:620px){
+  .exp-tools{gap:var(--s-2) var(--s-3)}
+  .exp-tools .ctl{width:auto}
+  .exp-tools .ctl:first-child{flex:1 1 100%}
+  .exp-tools .field input[type="search"]{width:100%}
+  .matrix{grid-template-columns:auto auto repeat(3,minmax(54px,1fr));width:100%}
+  .matrix .rl{white-space:normal}
+}
+.matrix .ax{white-space:normal}
+
+/* ---- state map: legend first, a clearer panel ---- */
+#fig-catch > .legend{margin:var(--s-3) 0 var(--s-2);gap:var(--s-2) var(--s-5)}
+#fig-catch .legend .gl,.jpanel .gl{flex:none;vertical-align:-4px;margin-right:6px}
+.pick-why{margin:var(--s-1) 0 var(--s-3);max-width:44em}
+.jpanel .back{display:inline-block;margin:0 0 var(--s-2);font-size:var(--fs-sm)}
+.jpanel .stat{margin:var(--s-4) 0 0;padding-top:var(--s-3);border-top:1px solid var(--rule)}
+.jpanel .stat .lab{font-family:var(--f-mono);font-size:var(--label);font-weight:500;letter-spacing:var(--track);text-transform:uppercase;color:var(--ink-3);display:flex;align-items:center;margin-bottom:3px}
+.jpanel .stat .big-n{font-size:34px}
+.jpanel .lead{display:flex;align-items:center}
+.jpanel .stat .sub{margin:3px 0 0}
+ol.dests button:hover,ol.dests button:focus-visible{background:var(--surface-2)}
+.catch-foot{margin-top:var(--s-2)}
+figure svg.gl{display:inline-block;width:18px;height:18px;flex:none;overflow:visible}
+
+/* hero: the Dobbs context and the thesis run the full content width, one under the other */
+.hero-story{display:block}
+.hero .lede + .lede{margin-top:var(--s-3)}
+.hero .lede b{font-weight:800}
+
+/* ---- sidebar: narrower, header level with the top bar, labels that never re-wrap ---- */
+@media (min-width:1120px){
+  .railnav{padding:0 var(--s-3) var(--s-5) var(--s-4)}
+  .railnav .rl{display:flex;align-items:center;height:calc(var(--nav-h) + 1px);margin:0 calc(-1 * var(--s-3)) var(--s-4) calc(-1 * var(--s-4));
+    padding-left:var(--s-4);border-bottom:1px solid var(--rule)}
+  .railnav ol{padding-left:22px}
+  .railnav a::after{left:-21px}
+  .railnav .foot{padding-left:22px}
+  /* the weight is the same selected or not (colour, the marker and its ring say which chapter you are in), and
+     the name may wrap but wraps identically either way, so nothing below it shifts */
+  .railnav a{font-size:13.5px;font-weight:500;white-space:normal;overflow:visible;text-overflow:clip}
+  .railnav a[aria-current="true"]{font-weight:500;color:var(--ink)}
+}
+
+/* ---- state panel: compact rows, number beside caption, two clearly separated roles ---- */
+.jpanel .ph{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-2);margin:0 0 var(--s-2)}
+.jpanel .ph h4{margin:0}
+.jpanel .back{margin:0;font-size:var(--fs-sm);white-space:nowrap}
+.jpanel .stat{margin:var(--s-2) 0 0;padding-top:var(--s-2)}
+.jpanel .stat .lab{margin-bottom:var(--s-1)}
+.jpanel .statrow{display:flex;align-items:baseline;gap:var(--s-3)}
+.jpanel .statrow .big-n{font-size:32px;flex:none}
+.jpanel .statrow .sub{margin:0;font-size:var(--fs-sm);line-height:1.35}
+.jpanel .lead{margin:var(--s-2) 0 2px}
+ol.dests li{margin:0}
+ol.dests button{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:var(--s-3);align-items:baseline;padding:3px 4px;margin:0 -4px;width:calc(100% + 8px)}
+ol.dests .d{font-size:var(--fs-md);font-weight:600;color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.dests .c{font-size:var(--fs-xs);color:var(--ink-3);white-space:nowrap}
+ol.dests .n{font-size:var(--fs-sm);font-variant-numeric:tabular-nums;color:var(--ink);text-align:right;min-width:3ch}
+ol.dests .bar{grid-column:1/-1;height:3px;margin-top:2px}
+.jpanel details.more ol.dests{margin-top:2px}
+.jpanel .hint{margin:var(--s-2) 0 0;font-size:var(--fs-sm)}
+
+/* ---- Data & Methods: a reference page, so the type is compact and the text runs the full content width ---- */
+body.methods .hero{padding-block:var(--s-5)}
+body.methods .hero h1{font-size:clamp(26px,3vw,36px);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:0 0 var(--s-3);max-width:none}
+body.methods .hero .lede{font-size:clamp(16px,1.35vw,18.5px);font-weight:500;line-height:1.5;max-width:none}
+body.methods section{padding-block:var(--s-6) var(--s-4)}
+body.methods h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:var(--s-3);max-width:none}
+body.methods p,body.methods ul.take,body.methods ul.take li,body.methods .note{max-width:none}
+body.methods p{font-size:16px;line-height:1.6}
+body.methods ul.take{font-size:16px;gap:var(--s-3)}
+body.methods ul.take .ev{font-size:var(--fs-md)}
+@media (max-width:480px){
+  nav .wrap{gap:var(--s-2)}
+  nav .brand{font-size:14px;letter-spacing:-.01em}
+  nav a.lnk{font-size:11px}
+  nav a.lnk + a.lnk{margin-left:var(--s-2)}
+  .theme-toggle{margin-left:var(--s-1);padding:4px 7px}
+}
+
+/* ---- Data & Methods, second pass: edge to edge text and smaller type throughout ---- */
+body.methods .wrap{max-width:none;padding-inline:var(--s-6)}
+body.methods{font-size:14.5px}
+body.methods .hero h1{font-size:clamp(23px,2.4vw,30px)}
+body.methods .hero .kicker{font-size:10.5px}
+body.methods .hero .lede{font-size:clamp(14.5px,1.15vw,16px);line-height:1.5}
+body.methods h2{font-size:clamp(19px,1.9vw,23px);margin-bottom:var(--s-2)}
+body.methods p,body.methods ul.take,body.methods .note{font-size:14.5px;line-height:1.55}
+body.methods ul.take .ev{font-size:13.5px}
+body.methods ul.take .num{font-size:12px}
+body.methods table.src,body.methods table.dt{font-size:13.5px}
+body.methods table.src th,body.methods table.dt th{font-size:10px}
+body.methods section{padding-block:var(--s-5) var(--s-3)}
+body.methods footer{font-size:12.5px}
+@media (max-width:620px){ body.methods .wrap{padding-inline:var(--s-4)} }
+@media (min-width:1120px){ .railnav li a{white-space:nowrap} .railnav .foot a{white-space:normal} }
+
+.hero .lede em{font-style:italic;font-weight:800;color:var(--hms-lemon)}
+.hero .lede .ctx,.hero .lede b{opacity:.72}   /* both sentences at the same strength */

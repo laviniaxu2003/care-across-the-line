@@ -73,7 +73,7 @@ js/distance-trend.js    A2 distance to nearest clinic by policy group, 2019–20
 js/burden-bars.js       B  state shares of added population-weighted distance
 js/county-explorer.js   C  linked county map + scatterplot (from the Milestone 6 dashboard)
 js/rurality.js          C2 metro/nonmetro paired dots
-js/catchment-map.js     D  catchment map, flow arrows, traced journey (novel view)
+js/catchment-map.js     D  state map: home/clinic symbols, connection bands, state panel (modelled, not observed trips)
 js/main.js              wiring
 js/section-nav.js       sticky section rail (scroll spy; links work without it)
 js/theme.js             light/dark mode switch
@@ -96,8 +96,8 @@ table in `js/data.js` (listing which columns are numeric), give the figure a `.s
 call it from `js/main.js` with `ns.run("#st-<name>", ["<dataset>"], draw)` so it gets loading and failure
 states. Use CSS variables for every colour so dark mode keeps working, and the shared
 `ns.tip(event, html)` / `ns.hideTip` for tooltips. The colour tokens carry meaning and should not be
-picked for looks: `--pol-1` ochre is burden, `--pol-7` violet is access, `--pol-2..6` are the five groups
-between them (salmon, olive, grey, slate violet, orchid), `--conn` (a deeper violet) is a cross-state connection, and `--accent` is reserved
+picked for looks: `--pol-1` ochre is burden, `--pol-7` Indigo is access, `--pol-2..6` are the five groups
+between them (salmon, olive, grey, light Indigo, mid Indigo), `--conn` (a deeper Indigo) is a cross-state connection, and `--accent` is reserved
 for site chrome and one emphasised subset per chart. Anything that animates must check
 `prefers-reduced-motion` and offer the same information without motion. If the chart's numbers appear in the text, add them
 to `display` in `build_data.py` and mark the text with `data-h="<key>"`; `validate.py` will then check

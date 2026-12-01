@@ -16,11 +16,11 @@ var DOBBS=new Date(2022,5,24);
 var show={1:true,7:true,2:false,3:false,4:false,5:false,6:false};
 var range="full", cursor=null;
 var cty=null;   // the selected county's own line, once its monthly values have arrived: {name, vals}
-var COLOR=function(r){ return "var(--pol-"+r+")"; };          // one colour per policy group, ochre -> grey -> purple; never red/blue
+var COLOR=function(r){ return "var(--pol-"+r+")"; };          // one colour per policy group, ochre -> grey -> Indigo; never red/blue
 // Series colour is tuned for a 3px stroke; the -text steps are darkened so the
 // direct labels clear 4.5:1 as type. Never red/blue: those read as party colours.
 var TEXTCOLOR=function(r){ return r===1||r===7?"var(--pol-"+r+"-text)":"var(--pol-"+r+")"; };
-var KEY=["2022-05","2022-07","2023-01"];
+var KEY=["2022-05","2022-07","2023-01",TIERS[0].values[TIERS[0].values.length-1].ym];   // the last is the latest month in the data
 function cval(ym){ var t=cty&&cty.vals.filter(function(d){return d.ym===ym;})[0]; return t?t.v:null; }
 function val(rank,ym){ var t=TIERS[rank-1].values.filter(function(d){return d.ym===ym;})[0]; return t&&t.v; }
 
@@ -103,10 +103,17 @@ function draw(){
 
   // Dobbs: the decision date, distinct from the monthly observations
   var dg=svg.append("g").attr("clip-path",CLIP);
+  // everything after the decision is washed, so the persistence of the higher distances reads as one block
+  var after=dg.append("rect").attr("y",M.t).attr("height",H-M.b-M.t).attr("fill","var(--surface-2)").attr("opacity",.7);
   var dline=dg.append("line").attr("y1",M.t).attr("y2",H-M.b)
-    .attr("stroke","var(--ink)").attr("stroke-dasharray","4 4");
-  var dtext=dg.append("text").attr("y",M.t+12).attr("text-anchor","end").attr("font-size",11.5).attr("fill","var(--ink)")
+    .attr("stroke","var(--ink)").attr("stroke-width",2).attr("stroke-dasharray","5 3");
+  var dtext=dg.append("text").attr("y",M.t+12).attr("text-anchor","end").attr("font-size",12.5).attr("font-weight",600).attr("fill","var(--ink)")
+    .attr("paint-order","stroke").attr("stroke","var(--chart-bg)").attr("stroke-width",3)
     .text(narrow?"Dobbs, Jun 24 2022":"Dobbs decision, June 24, 2022");
+  // persistence note: the range of the Most Restrictive average in every month since January 2023, read from the series
+  var since=TIERS[0].values.filter(function(v){return v.ym>="2023-01";}).map(function(v){return v.v;});
+  var ptext=dg.append("text").attr("font-size",12).attr("fill","var(--ink-2)")
+    .text("Every month since Jan 2023: "+ns.f1(d3.min(since))+"\u2013"+ns.f1(d3.max(since))+" mi");
 
   var line=d3.line().x(function(d){return x(d.date);}).y(function(d){return y(d.v);});
   var vis=TIERS.filter(function(t){return show[t.rank];}).sort(function(a,b){
@@ -135,7 +142,7 @@ function draw(){
     if(!(t.rank===1||t.rank===7)) return;
     var el=svg.append("text").attr("x",W-M.r-2).attr("text-anchor","end")
       .attr("font-size",12.5).attr("font-weight",600).attr("fill",TEXTCOLOR(t.rank))
-      .attr("paint-order","stroke").attr("stroke","var(--surface-1)").attr("stroke-width",3)
+      .attr("paint-order","stroke").attr("stroke","var(--chart-bg)").attr("stroke-width",3)
       .text(t.name);
     labels.push({el:el,key:t.rank});
   });
@@ -146,20 +153,21 @@ function draw(){
     cpath=lg.append("path").attr("fill","none").attr("stroke","var(--ink)").attr("stroke-width",2);
     if(lab0.c!=null){
       var cel=svg.append("text").attr("x",W-M.r-2).attr("text-anchor","end").attr("font-size",12.5).attr("font-weight",600)
-        .attr("fill","var(--ink)").attr("paint-order","stroke").attr("stroke","var(--surface-1)").attr("stroke-width",3).text(cty.name);
+        .attr("fill","var(--ink)").attr("paint-order","stroke").attr("stroke","var(--chart-bg)").attr("stroke-width",3).text(cty.name);
       labels.push({el:cel,key:"c"});
     }
   }
   labels.forEach(function(l){ l.y0=l.y1=lab0[l.key]; l.el.attr("y",lab0[l.key]); });
   // annotate May 2022, Jul 2022, Jan 2023 on the Most Restrictive line
   var pos={"2022-05":narrow?["middle",0,20]:["end",-8,16],"2022-07":["start",8,4],"2023-01":narrow?["end",6,-12]:["middle",0,-12]};
+  pos[KEY[3]]=["end",-6,-12];
   var ag=svg.append("g").attr("clip-path",CLIP);
   var ann=KEY.map(function(ym){
     var d=TIERS[0].values.filter(function(v){return v.ym===ym;})[0];
     var c=ag.append("circle").attr("cy",y(d.v)).attr("r",4.5)
-      .attr("fill","var(--pol-1)").attr("stroke","var(--surface-1)").attr("stroke-width",2);
+      .attr("fill","var(--pol-1)").attr("stroke","var(--chart-bg)").attr("stroke-width",2);
     var t=ag.append("text").attr("y",y(d.v)+pos[ym][2]).attr("text-anchor",pos[ym][0])
-      .attr("font-size",12).attr("fill","var(--ink)").attr("paint-order","stroke").attr("stroke","var(--surface-1)").attr("stroke-width",3)
+      .attr("font-size",12).attr("fill","var(--ink)").attr("paint-order","stroke").attr("stroke","var(--chart-bg)").attr("stroke-width",3)
       .text(ns.f1(d.v)+" mi"+(narrow?"":", "+d3.timeFormat("%b %Y")(d.date)));
     return {c:c,t:t,date:d.date,dx:pos[ym][1]};
   });
@@ -176,14 +184,16 @@ function draw(){
     // as a data point of its own where lines run close together
     dots.selectAll("circle").data(vis).join("circle").attr("r",3).attr("cx",x(cursor))
       .attr("cy",function(t){return y(val(t.rank,ym));}).attr("fill",function(t){return COLOR(t.rank);})
-      .attr("stroke","var(--surface-1)").attr("stroke-width",1.5);
+      .attr("stroke","var(--chart-bg)").attr("stroke-width",1.5);
     if(cty&&cval(ym)!=null) dots.append("circle").attr("r",3).attr("cx",x(cursor)).attr("cy",y(cval(ym)))
-      .attr("fill","var(--ink)").attr("stroke","var(--surface-1)").attr("stroke-width",1.5);
+      .attr("fill","var(--ink)").attr("stroke","var(--chart-bg)").attr("stroke-width",1.5);
   }
   function place(){ placeMarks(); setReadout(); }
   // everything that depends on the time scale; k (0..1) blends the end labels between ranges
   function render(k){
     dline.attr("x1",x(DOBBS)).attr("x2",x(DOBBS));
+    after.attr("x",x(DOBBS)).attr("width",Math.max(0,W-M.r-x(DOBBS)));
+    ptext.attr("x",x(ns.parseYM("2023-07"))).attr("y",y(165)).attr("display",narrow?"none":null);
     dtext.attr("x",x(DOBBS)-6);
     tpaths.attr("d",function(t){return line(t.values);});
     if(cpath) cpath.attr("d",cline(cty.vals));
